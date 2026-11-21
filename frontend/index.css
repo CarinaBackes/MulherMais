@@ -1,0 +1,30 @@
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap");
+
+:root {
+  /* Cores */
+  --cor-fundo: #ffd9eb;
+  --cor-navbar: #f5f5f5;
+  --cor-navbar-texto: #8f5eb0;
+  --cor-logo: #733a9a;
+  --cor-balao-ia: #ffc2de;
+  --cor-balao-resposta: #ff95c6;
+  --cor-texto: #434343;
+  --cor-avatar: #ff5c83;
+
+  /* Tipografia */
+  --fonte: "Open Sans", sans-serif;
+  --peso-regular: 400;
+  --peso-semibold: 600;
+  --tamanho-navbar: clamp(14px, 1.6vw, 32px);
+  --tamanho-balao: clamp(16px, 2vw, 32px);
+
+  /* Formato */
+  --raio-balao: 40px;
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  font-family: var(--fonte);
+  color: var(--cor-texto);
+}

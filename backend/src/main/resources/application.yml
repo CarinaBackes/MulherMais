@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: backend
+  profiles:
+    default: dev
+
+# Documentação Swagger desligada por padrão; só o perfil "dev" liga (application-dev.yml).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

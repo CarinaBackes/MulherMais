@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react'
+import Logo from '../Logo/Logo'
+import Button from '../Button/Button'
+import './Header.css'
+
+const NAV_LINKS = [
+  { label: 'Início', href: '#inicio' },
+  { label: 'Ajuda', href: '#ajuda', page: 'chat' },
+  { label: 'Projetos', href: '#projetos' },
+  { label: 'Materiais', href: '#materiais' },
+  { label: 'Quem somos', href: '#quem-somos' },
+]
+
+const SECTION_IDS = NAV_LINKS.filter((link) => !link.page).map((link) => link.href.slice(1))
+
+function useActiveSection(enabled) {
+  const [activeSection, setActiveSection] = useState(SECTION_IDS[0])
+
+  useEffect(() => {
+    if (!enabled) return undefined
+
+    const update = () => {
+      const marker = window.innerHeight * 0.4
+      let current = SECTION_IDS[0]
+      let currentTop = -Infinity
+
+      SECTION_IDS.forEach((id) => {
+        const top = document.getElementById(id)?.getBoundingClientRect().top
+        if (top !== undefined && top <= marker && top > currentTop) {
+          current = id
+          currentTop = top
+        }
+      })
+
+      setActiveSection(current)
+    }
+
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [enabled])
+
+  return activeSection
+}
+
+export default function Header({ activeView = 'home' }) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const activeSection = useActiveSection(activeView === 'home')
+
+  const closeMenu = () => setIsMenuOpen(false)
+
+  return (
+    <header className="header">
+      <div className="container header__inner">
+        <a href="#inicio" className="header__brand" aria-label="Mulher+, ir para o início">
+          <Logo />
+        </a>
+
+        <button
+          type="button"
+          className="header__toggle"
+          aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="main-nav"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          <span className="header__toggle-bar" />
+          <span className="header__toggle-bar" />
+          <span className="header__toggle-bar" />
+        </button>
+
+        <nav
+          id="main-nav"
+          className={`header__nav${isMenuOpen ? ' is-open' : ''}`}
+          aria-label="Navegação principal"
+        >
+          <ul className="header__list">
+            {NAV_LINKS.map((link) => {
+              const isActive = link.page
+                ? link.page === activeView
+                : activeView === 'home' && activeSection === link.href.slice(1)
+
+              return (
+                <li key={link.href}>
+                  <a
+                    className={`header__link${isActive ? ' is-active' : ''}`}
+                    href={link.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={closeMenu}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              )
+            })}
+            <li>
+              <Button href="#voluntaria" size="sm" showArrow={false} onClick={closeMenu}>
+                Seja voluntária
+              </Button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  )
+}

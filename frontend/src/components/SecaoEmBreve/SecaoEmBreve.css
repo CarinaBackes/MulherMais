@@ -1,0 +1,52 @@
+.secao-em-breve {
+  margin-top: 4.5rem;
+  padding-top: 3.5rem;
+  border-top: 2px solid color-mix(in srgb, var(--color-pink) 45%, var(--color-white));
+  scroll-margin-top: 72px;
+}
+
+.secao-em-breve__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.secao-em-breve__title {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--color-primary);
+}
+
+.secao-em-breve__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 44rem;
+  padding: 1.75rem;
+  background: color-mix(in srgb, var(--color-lavender) 12%, var(--color-white));
+  border: 1px dashed var(--color-lavender);
+  border-radius: var(--radius-lg);
+}
+
+.secao-em-breve__badge {
+  padding: 0.2rem 0.7rem;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  background: var(--color-white);
+  border: 1px solid var(--color-pink);
+  border-radius: 999px;
+}
+
+.secao-em-breve__description {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
