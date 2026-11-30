@@ -29,7 +29,8 @@ cd backend
 A API sobe em `http://localhost:8080` (documentação em `/swagger-ui.html` no perfil `dev`).
 
 ## Diagrama do banco
-<<img width="1250" height="655" alt="image" src="https://github.com/user-attachments/assets/07904918-1e21-49f7-be39-dfc70cbd9dd4" />
+<<img width="1250" height="655" alt="image" src="<img width="1320" height="769" alt="image" src="https://github.com/user-attachments/assets/0db72e67-41e8-4284-a418-e86ba3e257c0" />
+" />
 />
 
 # Figma
