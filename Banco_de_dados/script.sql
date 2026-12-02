@@ -66,6 +66,23 @@ INSERT INTO tb_voluntarios (nm_voluntario, ds_voluntario, email) VALUES
 ('Instituto Apoio Humano', 'ONG dedicada à assistência jurídica e psicológica gratuita', 'contato@apoiohumano.org');
 
 ---------------------------------------------------------------------------
+-- Tabela para registrar CRP,CRM, OAB, etc
+CREATE TABLE tb_registros_profissionais (
+	id_registro_profissional INT GENERATED ALWAYS AS IDENTITY,
+	nm__registro_profissional VARCHAR(100) NOT NULL,
+	num__registro_profissional VARCHAR(50) NOT NULL,
+	id_estado INTEGER NOT NULL,
+	id_voluntario INTEGER NOT NULL
+);
+
+ALTER TABLE tb_registros_profissionais
+ADD CONSTRAINT fk_rp_id_estado FOREIGN KEY (id_estado)
+REFERENCES tb_estado (id_estado) ON DELETE CASCADE;
+
+ALTER TABLE tb_registros_profissionais
+ADD CONSTRAINT fk_rp_id_voluntario FOREIGN KEY (id_voluntario)
+REFERENCES tb_voluntarios (id_voluntario) ON DELETE CASCADE;
+---------------------------------------------------------------------------
 
 -- Tabela relacional: tb_auxilio_voluntario
 CREATE TABLE tb_auxilio_voluntario (
