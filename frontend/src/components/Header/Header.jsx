@@ -99,7 +99,13 @@ export default function Header({ activeView = 'home' }) {
               )
             })}
             <li>
-              <Button href="#voluntaria" size="sm" showArrow={false} onClick={closeMenu}>
+              <Button
+                href="#voluntaria"
+                size="sm"
+                showArrow={false}
+                aria-current={activeView === 'voluntaria' ? 'page' : undefined}
+                onClick={closeMenu}
+              >
                 Seja voluntária
               </Button>
             </li>

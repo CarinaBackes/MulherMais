@@ -1,0 +1,72 @@
+.institucional {
+  margin-top: 4.5rem;
+  padding-top: 3.5rem;
+  border-top: 2px solid color-mix(in srgb, var(--color-pink) 45%, var(--color-white));
+  scroll-margin-top: 72px;
+}
+
+.institucional__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.institucional__title {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--color-primary);
+}
+
+.institucional__lead {
+  max-width: 44rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--color-dark);
+}
+
+.institucional__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.institucional__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 1.4rem;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--color-lavender) 12%, var(--color-white));
+  border: 1px solid color-mix(in srgb, var(--color-lavender) 70%, var(--color-white));
+  border-radius: var(--radius-lg);
+}
+
+.institucional__card p {
+  flex: 1;
+  color: var(--color-text-muted);
+}
+
+.institucional__card-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.institucional__destaque {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  max-width: 44rem;
+  padding: 1.75rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  background: color-mix(in srgb, var(--color-pink) 22%, var(--color-white));
+  border-radius: var(--radius-lg);
+}

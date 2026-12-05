@@ -5,10 +5,19 @@ import Button from './components/Button/Button'
 import Footer from './components/Footer/Footer'
 import Chatbot from './components/Chatbot/Chatbot'
 import Materiais from './components/Materiais/Materiais'
-import SecaoEmBreve from './components/SecaoEmBreve/SecaoEmBreve'
+import { ChamadaVoluntaria, Projetos, QuemSomos } from './components/Institucional/Institucional'
+import CadastroVoluntaria from './pages/CadastroVoluntaria/CadastroVoluntaria'
+import PainelEquipe from './pages/PainelEquipe/PainelEquipe'
 import './App.css'
 
 const CHAT_HASH = '#ajuda'
+
+/** Endereços que abrem uma página própria; os demais rolam até uma seção da página inicial. */
+const ROUTES = {
+  [CHAT_HASH]: 'chat',
+  '#voluntaria': 'voluntaria',
+  '#equipe': 'equipe',
+}
 
 const QUICK_LINKS = [
   { label: 'Quem somos', href: '#quem-somos', variant: 'primary' },
@@ -27,7 +36,7 @@ function LockIcon() {
 }
 
 function getViewFromHash() {
-  return window.location.hash === CHAT_HASH ? 'chat' : 'home'
+  return ROUTES[window.location.hash] ?? 'home'
 }
 
 function Home() {
@@ -43,7 +52,7 @@ function Home() {
         </h1>
         <p className="hero__subtitle">
           Uma plataforma feita para acolher e conectar mulheres ao apoio psicológico, à
-          orientação jurídica e a uma rede de assistência segura, acessível e humana.
+          orientação jurídica, ao atendimento médico e a uma rede de assistência segura, acessível e humana.
         </p>
 
         <div className="hero__actions">
@@ -59,7 +68,7 @@ function Home() {
       <section className="container cards" aria-label="Como podemos ajudar">
         <Card
           title="Preciso de ajuda"
-          description="Triagem guiada para encontrar apoio psicológico, abrigo, denúncia e orientação jurídica perto de você. Sem julgamentos e no seu tempo."
+          description="Triagem guiada para encontrar orientação sobre denúncia e apoio psicológico, jurídico ou médico perto de você. Sem julgamentos e no seu tempo."
         >
           <Button href={CHAT_HASH} size="lg">
             Começar agora
@@ -80,25 +89,13 @@ function Home() {
         </Card>
       </section>
 
-      <SecaoEmBreve
-        id="projetos"
-        title="Projetos"
-        description="Aqui você vai conhecer os projetos e as ações da rede Mulher+."
-      />
+      <Projetos />
 
       <Materiais />
 
-      <SecaoEmBreve
-        id="quem-somos"
-        title="Quem somos"
-        description="Aqui vamos contar quem faz parte da Mulher+ e como a iniciativa surgiu."
-      />
+      <QuemSomos />
 
-      <SecaoEmBreve
-        id="voluntaria"
-        title="Seja voluntária"
-        description="Aqui você vai poder se cadastrar para fazer parte da nossa rede de apoio."
-      />
+      <ChamadaVoluntaria />
     </main>
   )
 }
@@ -106,11 +103,15 @@ function Home() {
 const PAGES = {
   home: Home,
   chat: Chatbot,
+  voluntaria: CadastroVoluntaria,
+  equipe: PainelEquipe,
 }
 
 const PAGE_TITLES = {
   home: 'Mulher+ | Você não está sozinha',
   chat: 'Chat de acolhimento | Mulher+',
+  voluntaria: 'Seja voluntária | Mulher+',
+  equipe: 'Painel da equipe | Mulher+',
 }
 
 export default function App() {
@@ -135,7 +136,7 @@ export default function App() {
 
     const hash = window.location.hash
 
-    if (!hash || hash === CHAT_HASH) {
+    if (!hash || ROUTES[hash]) {
       return undefined
     }
 

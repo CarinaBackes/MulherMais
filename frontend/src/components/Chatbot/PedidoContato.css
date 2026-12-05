@@ -1,0 +1,50 @@
+.pedido-contato {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: calc(100% - (48px + 0.75rem));
+  max-width: 34rem;
+  margin-left: calc(48px + 0.75rem);
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--color-lavender) 12%, var(--color-white));
+  border: 1px solid var(--color-lavender);
+  border-radius: 18px;
+  animation: chat-in 0.24s ease-out both;
+}
+
+.pedido-contato__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pedido-contato__title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.pedido-contato__email {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  font-size: 0.92rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-pink);
+  border-radius: 12px;
+}
+
+.pedido-contato__body {
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .pedido-contato {
+    width: 100%;
+    margin-left: 0;
+  }
+}

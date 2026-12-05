@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import ChatbotError from '../../services/chatbotError'
+import ApiError from '../../services/apiError'
 import { processChat, startChat } from '../../services/chatbotApi'
 import { createLocalChatbot } from '../../services/chatbotLocal'
+import { confirmarEnvio, pedirRascunho } from '../../services/contatoApi'
+import PedidoContato from './PedidoContato'
 import './Chatbot.css'
 
 const WELCOME_MESSAGE = 'Olá, como podemos ajudar você?'
@@ -188,6 +190,9 @@ export default function Chatbot() {
   const [sending, setSending] = useState(false)
   const [usingLocal, setUsingLocal] = useState(false)
   const [inputValue, setInputValue] = useState('')
+  // Pedido de contato: id da mensagem com a lista de voluntárias e se o painel está aberto.
+  const [contactMessageId, setContactMessageId] = useState(null)
+  const [contactOpen, setContactOpen] = useState(false)
 
   const engineRef = useRef('api')
   const localRef = useRef(null)
@@ -206,7 +211,7 @@ export default function Chatbot() {
 
   const showError = (error, { fatal = false } = {}) => {
     const message =
-      error instanceof ChatbotError
+      error instanceof ApiError
         ? error.message
         : 'Não foi possível continuar o atendimento. Tente novamente.'
 
@@ -251,6 +256,10 @@ export default function Chatbot() {
     ])
     setActiveMessageId(data.inputType === 'OPTION' ? id : null)
     setPending(data.inputType === 'NONE' ? null : data)
+
+    const contactable = data.finished && data.volunteers?.some((volunteer) => volunteer.id != null)
+    setContactMessageId(contactable ? id : null)
+    setContactOpen(false)
   }
 
   const startConversation = async (run) => {
@@ -321,6 +330,8 @@ export default function Chatbot() {
     setInputValue('')
     setSending(false)
     setTyping(false)
+    setContactMessageId(null)
+    setContactOpen(false)
     sessionRef.current = null
 
     void startConversation(run)
@@ -360,7 +371,7 @@ export default function Chatbot() {
       if (run !== runRef.current) return
 
       const fatal =
-        error instanceof ChatbotError && (error.status === 404 || error.status === 0) &&
+        error instanceof ApiError && (error.status === 404 || error.status === 0) &&
         engineRef.current === 'api'
 
       await sleep(250)
@@ -378,6 +389,30 @@ export default function Chatbot() {
         setTyping(false)
       }
     }
+  }
+
+  const requestContactDraft = async (data) => {
+    if (engineRef.current === 'local') {
+      await sleep(400)
+      return localRef.current.contactDraft(data)
+    }
+    return pedirRascunho({ sessionId: sessionRef.current, ...data })
+  }
+
+  const sendContact = async (draft) => {
+    if (engineRef.current === 'local') {
+      await sleep(400)
+      return localRef.current.contactSend(draft)
+    }
+    return confirmarEnvio(sessionRef.current, draft)
+  }
+
+  const handleContactSent = (result) => {
+    setContactOpen(false)
+    setMessages((current) => [
+      ...current,
+      { id: nextId(), role: 'bot', text: result.mensagem },
+    ])
   }
 
   const handleOption = (option) => {
@@ -461,11 +496,33 @@ export default function Chatbot() {
                   <div className="chat__volunteers">
                     {message.volunteers.map((volunteer) => (
                       <VolunteerCard
-                        key={`${volunteer.name}-${volunteer.email ?? volunteer.phone ?? ''}`}
+                        key={volunteer.id ?? `${volunteer.name}-${volunteer.email ?? ''}`}
                         volunteer={volunteer}
                       />
                     ))}
                   </div>
+                )}
+
+                {message.id === contactMessageId && !contactOpen && (
+                  <div className="chat__finished">
+                    <button
+                      type="button"
+                      className="chat__option chat__option--contact"
+                      onClick={() => setContactOpen(true)}
+                    >
+                      Quero que uma voluntária entre em contato comigo
+                    </button>
+                  </div>
+                )}
+
+                {message.id === contactMessageId && contactOpen && (
+                  <PedidoContato
+                    volunteers={message.volunteers.filter((volunteer) => volunteer.id != null)}
+                    onDraft={requestContactDraft}
+                    onSend={sendContact}
+                    onClose={() => setContactOpen(false)}
+                    onSent={handleContactSent}
+                  />
                 )}
 
                 {message.options?.length > 0 &&

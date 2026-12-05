@@ -1,42 +1,13 @@
-import ChatbotError from './chatbotError'
+import ApiError from './apiError'
+import { ESTADOS, normalizarTexto } from '../data/estados'
 
 /**
- * Motor local do chatbot.
+ * Motor local do chatbot (modo demonstração).
  *
- * Ele replica o mesmo fluxo e os mesmos dados de exemplo da API Spring Boot
- * (`backend/src/main/resources/data.sql`). Serve como demonstração quando o
- * back-end não está rodando durante o desenvolvimento do front-end.
+ * Replica o fluxo da API Spring Boot e os dados de exemplo de
+ * `database/seeds/R__dados_exemplo.sql`. Só é usado quando o back-end não
+ * está rodando; nada aqui é enviado a lugar nenhum.
  */
-
-const STATES = [
-  { uf: 'AC', name: 'Acre' },
-  { uf: 'AL', name: 'Alagoas' },
-  { uf: 'AP', name: 'Amapá' },
-  { uf: 'AM', name: 'Amazonas' },
-  { uf: 'BA', name: 'Bahia' },
-  { uf: 'CE', name: 'Ceará' },
-  { uf: 'DF', name: 'Distrito Federal' },
-  { uf: 'ES', name: 'Espírito Santo' },
-  { uf: 'GO', name: 'Goiás' },
-  { uf: 'MA', name: 'Maranhão' },
-  { uf: 'MT', name: 'Mato Grosso' },
-  { uf: 'MS', name: 'Mato Grosso do Sul' },
-  { uf: 'MG', name: 'Minas Gerais' },
-  { uf: 'PA', name: 'Pará' },
-  { uf: 'PB', name: 'Paraíba' },
-  { uf: 'PR', name: 'Paraná' },
-  { uf: 'PE', name: 'Pernambuco' },
-  { uf: 'PI', name: 'Piauí' },
-  { uf: 'RJ', name: 'Rio de Janeiro' },
-  { uf: 'RN', name: 'Rio Grande do Norte' },
-  { uf: 'RS', name: 'Rio Grande do Sul' },
-  { uf: 'RO', name: 'Rondônia' },
-  { uf: 'RR', name: 'Roraima' },
-  { uf: 'SC', name: 'Santa Catarina' },
-  { uf: 'SP', name: 'São Paulo' },
-  { uf: 'SE', name: 'Sergipe' },
-  { uf: 'TO', name: 'Tocantins' },
-]
 
 const CITIES = [
   { name: 'São Paulo', uf: 'SP' },
@@ -51,62 +22,87 @@ const CITIES = [
   { name: 'Brasília', uf: 'DF' },
 ]
 
+// Só voluntárias aprovadas e com registro validado aparecem (como na API).
 const VOLUNTEERS = [
   {
+    id: 1,
     name: 'Dra. Ana Souza (exemplo)',
-    serviceType: 'PSYCHOLOGICAL',
-    remote: true,
-    email: 'ana.souza@exemplo.org',
+    area: 'PSICOLOGICA',
+    online: true,
+    cities: [],
+    email: 'ana.souza@voluntarias.example',
     phone: '(11) 90000-0001',
     description: 'Psicóloga voluntária, atendimento por vídeo.',
-    city: null,
   },
   {
-    name: 'Instituto Acolher (exemplo)',
-    serviceType: 'LEGAL',
-    remote: true,
-    email: 'contato@acolher.exemplo.org',
+    id: 2,
+    name: 'Dra. Helena Costa (exemplo)',
+    area: 'JURIDICA',
+    online: true,
+    cities: [],
+    email: 'helena.costa@voluntarias.example',
     phone: '(11) 90000-0002',
-    description: 'Orientação jurídica gratuita por vídeo e telefone.',
-    city: null,
+    description: 'Advogada, orientação jurídica gratuita por vídeo e telefone.',
   },
   {
-    name: 'Clínica Mulher Viva (exemplo)',
-    serviceType: 'PSYCHOLOGICAL',
-    remote: false,
-    email: 'contato@mulherviva.exemplo.org',
+    id: 3,
+    name: 'Dra. Marina Alves (exemplo)',
+    area: 'PSICOLOGICA',
+    online: false,
+    cities: ['São Paulo'],
+    email: 'marina.alves@voluntarias.example',
     phone: '(11) 90000-0003',
     description: 'Atendimento psicológico presencial.',
-    city: 'São Paulo',
   },
   {
-    name: 'Rede de Advogadas Solidárias (exemplo)',
-    serviceType: 'LEGAL',
-    remote: false,
-    email: 'rede@advogadas.exemplo.org',
+    id: 4,
+    name: 'Dra. Paula Ribeiro (exemplo)',
+    area: 'JURIDICA',
+    online: false,
+    cities: ['São Paulo'],
+    email: 'paula.ribeiro@voluntarias.example',
     phone: '(11) 90000-0004',
     description: 'Assistência jurídica presencial.',
-    city: 'São Paulo',
   },
   {
+    id: 5,
     name: 'Dra. Beatriz Lima (exemplo)',
-    serviceType: 'PSYCHOLOGICAL',
-    remote: false,
-    email: 'beatriz.lima@exemplo.org',
+    area: 'PSICOLOGICA',
+    online: false,
+    cities: ['Rio de Janeiro'],
+    email: 'beatriz.lima@voluntarias.example',
     phone: '(21) 90000-0005',
     description: 'Psicóloga voluntária.',
-    city: 'Rio de Janeiro',
   },
   {
-    name: 'Coletivo Justiça Para Elas (exemplo)',
-    serviceType: 'LEGAL',
-    remote: false,
-    email: 'coletivo@justica.exemplo.org',
+    id: 6,
+    name: 'Dra. Renata Dias (exemplo)',
+    area: 'JURIDICA',
+    online: false,
+    cities: ['Campinas'],
+    email: 'renata.dias@voluntarias.example',
     phone: '(19) 90000-0006',
     description: 'Atendimento jurídico presencial.',
-    city: 'Campinas',
+  },
+  {
+    id: 7,
+    name: 'Dra. Carla Mendes (exemplo)',
+    area: 'MEDICA',
+    online: true,
+    cities: ['Porto Alegre'],
+    email: 'carla.mendes@voluntarias.example',
+    phone: '(51) 90000-0007',
+    description: 'Médica de família, orientação online e atendimento presencial.',
   },
 ]
+
+const AREA_BY_OPTION = { 3: 'PSICOLOGICA', 4: 'JURIDICA', 12: 'MEDICA' }
+
+const AREA_LABEL = {
+  PSICOLOGICA: 'ajuda psicológica',
+  JURIDICA: 'auxílio jurídico',
+  MEDICA: 'atendimento médico',
+}
 
 const OPTIONS = {
   root: [
@@ -114,15 +110,20 @@ const OPTIONS = {
     { id: 2, label: 'Não sei' },
     { id: 3, label: 'Preciso de ajuda psicológica' },
     { id: 4, label: 'Preciso de auxílio jurídico' },
+    { id: 12, label: 'Preciso de atendimento médico' },
   ],
   info: [{ id: 5, label: 'Voltar ao menu principal' }],
   modality: [
     { id: 6, label: 'Online' },
     { id: 7, label: 'Presencial' },
   ],
-  retry: [
+  cityNotFound: [
     { id: 8, label: 'Procurar novamente' },
     { id: 9, label: 'Procurar por opções na modalidade à distância' },
+  ],
+  noVolunteers: [
+    { id: 10, label: 'Procurar novamente' },
+    { id: 11, label: 'Procurar por opções na modalidade à distância' },
   ],
 }
 
@@ -131,7 +132,7 @@ const MESSAGES = {
   report:
     'Para denunciar, você pode registrar um boletim de ocorrência online na delegacia eletrônica do seu Estado. Em caso de perigo imediato, ligue para a Polícia: 190. Para orientação e denúncia de violência contra a mulher, ligue também para o 180. Veja o passo a passo no link abaixo.',
   unsure:
-    'O Mulher+ é um site que conecta mulheres a apoio e informação: você pode (1) fazer uma denúncia, com orientação para registrar boletim de ocorrência e telefones de emergência; (2) receber ajuda psicológica ou (3) auxílio jurídico, de forma online ou presencial, com voluntárias e entidades parceiras da sua cidade.',
+    'O Mulher+ é um site que conecta mulheres a apoio e informação: você pode (1) fazer uma denúncia, com orientação para registrar boletim de ocorrência e telefones de emergência; (2) receber ajuda psicológica, (3) auxílio jurídico ou (4) atendimento médico, de forma online ou presencial, com voluntárias da sua cidade que tiveram o registro profissional conferido pela nossa equipe.',
   modality: 'Como você prefere ser atendida?',
   state: 'Em qual Estado você está? Informe a sigla (ex.: SP) ou o nome.',
   city: 'Qual é o nome da sua cidade?',
@@ -139,8 +140,8 @@ const MESSAGES = {
     'Não encontramos essa cidade. Confira a grafia e tente novamente. Você também pode buscar em cidades vizinhas ou optar pelo atendimento online.',
   noVolunteers:
     'Ainda não temos voluntárias cadastradas nessa cidade. Você pode tentar uma cidade vizinha ou optar pelo atendimento online.',
-  onlineResult: 'Estas são as voluntárias e entidades disponíveis para atendimento online:',
-  inPersonResult: 'Estas são as voluntárias e entidades parceiras disponíveis em %s:',
+  onlineResult: 'Estas são as voluntárias disponíveis para atendimento online:',
+  inPersonResult: 'Estas são as voluntárias disponíveis em %s:',
 }
 
 const REPORT_LINK = {
@@ -148,30 +149,25 @@ const REPORT_LINK = {
   url: 'https://www.gov.br/pt-br/servicos/registrar-ocorrencia-policial-online',
 }
 
-function normalize(value) {
-  return value
-    .trim()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
-    .toLowerCase()
-}
+const CONTACTS_PER_CHAT = 3
 
-function toVolunteerDto(volunteer) {
+function toVolunteerDto(volunteer, city = null) {
   return {
+    id: volunteer.id,
     name: volunteer.name,
     description: volunteer.description,
     email: volunteer.email,
     phone: volunteer.phone,
-    city: volunteer.city,
+    city,
   }
 }
 
 export function createLocalChatbot() {
   const sessionId = `local-${Math.random().toString(36).slice(2, 10)}`
   let step = 'ROOT'
-  let serviceType = null
+  let area = null
   let stateUf = null
+  let contactsSent = 0
 
   const response = (nextStep, inputType, message, extra = {}) => ({
     sessionId,
@@ -186,14 +182,12 @@ export function createLocalChatbot() {
 
   const reset = () => {
     step = 'ROOT'
-    serviceType = null
+    area = null
     stateUf = null
   }
 
   const onlineResult = () => {
-    const found = VOLUNTEERS.filter(
-      (volunteer) => volunteer.remote && volunteer.serviceType === serviceType,
-    )
+    const found = VOLUNTEERS.filter((volunteer) => volunteer.online && volunteer.area === area)
     step = 'DONE'
 
     return response(
@@ -202,19 +196,19 @@ export function createLocalChatbot() {
       found.length
         ? MESSAGES.onlineResult
         : 'No momento não há voluntárias disponíveis para atendimento online. Tente novamente mais tarde.',
-      { volunteers: found.map(toVolunteerDto), finished: true },
+      { volunteers: found.map((volunteer) => toVolunteerDto(volunteer)), finished: true },
     )
   }
 
-  const retryMenu = (message) => {
+  const retryMenu = (message, options) => {
     step = 'CITY_RETRY'
-    return response('CITY_RETRY', 'OPTION', message, { options: OPTIONS.retry })
+    return response('CITY_RETRY', 'OPTION', message, { options })
   }
 
   const pickOption = (optionId, allowed) => {
-    const chosen = allowed.flat().find((option) => option.id === optionId)
+    const chosen = allowed.find((option) => option.id === optionId)
     if (!chosen) {
-      throw new ChatbotError(`Opção inválida para esta etapa: ${optionId}`)
+      throw new ApiError(`Opção inválida para esta etapa: ${optionId}`, 400)
     }
     return chosen
   }
@@ -222,12 +216,23 @@ export function createLocalChatbot() {
   const readText = (payloadText, blankMessage) => {
     const text = (payloadText ?? '').trim()
     if (!text) {
-      throw new ChatbotError(blankMessage)
+      throw new ApiError(blankMessage, 400)
     }
     if (text.length > 100) {
-      throw new ChatbotError('Texto muito longo (máximo 100 caracteres).')
+      throw new ApiError('Texto muito longo (máximo 100 caracteres).', 400)
     }
     return text
+  }
+
+  const contactableVolunteer = (voluntariaId) => {
+    if (step !== 'DONE' || !area) {
+      throw new ApiError('Termine a conversa e escolha uma voluntária antes de pedir o contato.', 400)
+    }
+    const volunteer = VOLUNTEERS.find((item) => item.id === voluntariaId && item.area === area)
+    if (!volunteer) {
+      throw new ApiError('Voluntária não encontrada.', 404)
+    }
+    return volunteer
   }
 
   return {
@@ -238,13 +243,14 @@ export function createLocalChatbot() {
 
     process(payload = {}) {
       if (step === 'DONE') {
-        throw new ChatbotError(
+        throw new ApiError(
           'Este atendimento já foi finalizado. Recomece a conversa para um novo atendimento.',
+          400,
         )
       }
 
       if (step === 'ROOT') {
-        const chosen = pickOption(payload.optionId, [OPTIONS.root])
+        const chosen = pickOption(payload.optionId, OPTIONS.root)
 
         if (chosen.id === 1) {
           step = 'DONE'
@@ -259,19 +265,19 @@ export function createLocalChatbot() {
           return response('INFO', 'OPTION', MESSAGES.unsure, { options: OPTIONS.info })
         }
 
-        serviceType = chosen.id === 3 ? 'PSYCHOLOGICAL' : 'LEGAL'
+        area = AREA_BY_OPTION[chosen.id]
         step = 'MODALITY'
         return response('MODALITY', 'OPTION', MESSAGES.modality, { options: OPTIONS.modality })
       }
 
       if (step === 'INFO') {
-        pickOption(payload.optionId, [OPTIONS.info])
+        pickOption(payload.optionId, OPTIONS.info)
         reset()
         return response('ROOT', 'OPTION', MESSAGES.root, { options: OPTIONS.root })
       }
 
       if (step === 'MODALITY') {
-        const chosen = pickOption(payload.optionId, [OPTIONS.modality])
+        const chosen = pickOption(payload.optionId, OPTIONS.modality)
         if (chosen.id === 6) {
           return onlineResult()
         }
@@ -281,14 +287,15 @@ export function createLocalChatbot() {
 
       if (step === 'STATE') {
         const input = readText(payload.payloadText, 'Informe a sigla ou o nome do Estado.')
-        const wanted = normalize(input)
-        const state = STATES.find(
-          (item) => normalize(item.uf) === wanted || normalize(item.name) === wanted,
+        const wanted = normalizarTexto(input)
+        const state = ESTADOS.find(
+          (item) => normalizarTexto(item.uf) === wanted || normalizarTexto(item.nome) === wanted,
         )
 
         if (!state) {
-          throw new ChatbotError(
+          throw new ApiError(
             `Estado inválido: "${input}". Informe uma sigla (ex.: SP) ou o nome do Estado.`,
+            400,
           )
         }
 
@@ -299,45 +306,91 @@ export function createLocalChatbot() {
 
       if (step === 'CITY') {
         const input = readText(payload.payloadText, 'Informe o nome da cidade.')
-        const wanted = normalize(input)
+        const wanted = normalizarTexto(input)
         const city = CITIES.find(
-          (item) => item.uf === stateUf && normalize(item.name) === wanted,
+          (item) => item.uf === stateUf && normalizarTexto(item.name) === wanted,
         )
 
         if (!city) {
-          return retryMenu(MESSAGES.cityNotFound)
+          return retryMenu(MESSAGES.cityNotFound, OPTIONS.cityNotFound)
         }
 
         const found = VOLUNTEERS.filter(
-          (volunteer) =>
-            !volunteer.remote &&
-            volunteer.city === city.name &&
-            volunteer.serviceType === serviceType,
+          (volunteer) => volunteer.area === area && volunteer.cities.includes(city.name),
         )
 
         if (found.length === 0) {
-          return retryMenu(MESSAGES.noVolunteers)
+          return retryMenu(MESSAGES.noVolunteers, OPTIONS.noVolunteers)
         }
 
         step = 'DONE'
-        return response(
-          'DONE',
-          'NONE',
-          MESSAGES.inPersonResult.replace('%s', city.name),
-          { volunteers: found.map(toVolunteerDto), finished: true },
-        )
+        return response('DONE', 'NONE', MESSAGES.inPersonResult.replace('%s', city.name), {
+          volunteers: found.map((volunteer) => toVolunteerDto(volunteer, city.name)),
+          finished: true,
+        })
       }
 
       if (step === 'CITY_RETRY') {
-        const chosen = pickOption(payload.optionId, [OPTIONS.retry])
-        if (chosen.id === 9) {
+        const chosen = pickOption(payload.optionId, [
+          ...OPTIONS.cityNotFound,
+          ...OPTIONS.noVolunteers,
+        ])
+        if (chosen.id === 9 || chosen.id === 11) {
           return onlineResult()
         }
         step = 'CITY'
         return response('CITY', 'TEXT', MESSAGES.city)
       }
 
-      throw new ChatbotError('Não foi possível continuar o atendimento. Recomece a conversa.')
+      throw new ApiError('Não foi possível continuar o atendimento. Recomece a conversa.', 400)
+    },
+
+    /** Simula o rascunho do e-mail (sem IA e sem enviar nada). */
+    contactDraft({ voluntariaId, contato, resumo, autorizaEnvio }) {
+      const volunteer = contactableVolunteer(voluntariaId)
+      const contact = (contato ?? '').trim()
+      const summary = (resumo ?? '').trim()
+
+      if (!contact) throw new ApiError('Informe um contato seguro (e-mail ou telefone).', 400)
+      if (!autorizaEnvio) {
+        throw new ApiError('É preciso autorizar o envio dos seus dados à voluntária.', 400)
+      }
+      if (contactsSent >= CONTACTS_PER_CHAT) {
+        throw new ApiError('Você já pediu contato a voluntárias nesta conversa.', 429)
+      }
+
+      const label = AREA_LABEL[area]
+      const body = [
+        `Olá, ${volunteer.name}!`,
+        `Uma usuária do chatbot do Mulher+ pediu que você entre em contato com ela para ${label}.`,
+        `Contato seguro informado por ela: ${contact}`,
+        summary ? `Nas palavras dela, o que ela precisa: "${summary}"` : null,
+        'Por segurança, use somente esse contato e seja discreta: ela pode estar em situação de risco.',
+        'Obrigada pelo seu trabalho voluntário!\nEquipe Mulher+',
+      ]
+        .filter(Boolean)
+        .join('\n\n')
+
+      return {
+        voluntariaId: volunteer.id,
+        nomeVoluntaria: volunteer.name,
+        contato: contact,
+        assunto: `Mulher+: pedido de contato (${label})`,
+        corpo: `${body}\n\n—\nMensagem enviada pelo Mulher+ a pedido da usuária, que leu e confirmou este texto. O Mulher+ não guarda o conteúdo desta mensagem.`,
+        redigidoPorIa: false,
+        token: 'demo',
+      }
+    },
+
+    /** Simula a confirmação: no modo demonstração nenhum e-mail sai daqui. */
+    contactSend(draft) {
+      contactableVolunteer(draft.voluntariaId)
+      contactsSent += 1
+      return {
+        status: 'SIMULADO',
+        mensagem:
+          'Modo demonstração: o e-mail não foi enviado de verdade. Com o serviço no ar, a voluntária recebe esta mensagem.',
+      }
     },
   }
 }

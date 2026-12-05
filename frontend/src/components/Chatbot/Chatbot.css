@@ -486,3 +486,12 @@
     transform: none;
   }
 }
+
+.chat__option--contact {
+  color: var(--color-white);
+  background: var(--color-primary);
+}
+
+.chat__option--contact:hover {
+  background: color-mix(in srgb, var(--color-primary) 85%, var(--color-dark));
+}

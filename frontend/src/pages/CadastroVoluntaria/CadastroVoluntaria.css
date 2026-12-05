@@ -1,0 +1,108 @@
+.cadastro {
+  flex: 1;
+  padding: 2.5rem 0 4.5rem;
+}
+
+.cadastro__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 760px;
+}
+
+.cadastro__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.cadastro__titulo {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.cadastro__lead {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.cadastro__form {
+  gap: 2rem;
+  padding: 1.75rem;
+  background: color-mix(in srgb, var(--color-lavender) 8%, var(--color-white));
+  border: 1px solid color-mix(in srgb, var(--color-lavender) 60%, var(--color-white));
+  border-radius: var(--radius-lg);
+}
+
+.cadastro__cidades {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.cadastro__cidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.cadastro__cidade-uf {
+  flex: 0 0 6rem;
+}
+
+.cadastro__cidade-nome {
+  flex: 1 1 14rem;
+}
+
+.cadastro__cidade-remover {
+  padding-bottom: 0.75rem;
+}
+
+.cadastro__termo {
+  padding: 1rem 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  background: var(--color-white);
+  border: 1px solid var(--color-pink);
+  border-radius: 12px;
+}
+
+.cadastro__termo ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.cadastro__resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.75rem;
+  border: 1px solid var(--color-lavender);
+  border-radius: var(--radius-lg);
+}
+
+.cadastro__resultado-titulo {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.cadastro__passos {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.cadastro__passos .is-done {
+  font-weight: 600;
+}
+
+.cadastro .form-button {
+  text-decoration: none;
+}
