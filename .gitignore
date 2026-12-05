@@ -1,0 +1,13 @@
+node_modules
+dist
+
+# Configuração local com senhas e chaves (use .env.example como modelo)
+.env
+.env.local
+
+# IDEs e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

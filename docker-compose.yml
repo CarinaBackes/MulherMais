@@ -1,0 +1,22 @@
+# Banco PostgreSQL para desenvolvimento local.
+#   docker compose up -d
+# A API cria e atualiza as tabelas sozinha (Flyway) na primeira vez que sobe.
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-mulhermais}
+      POSTGRES_USER: ${DB_USERNAME:-mulhermais}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mulhermais}
+    ports:
+      - "5432:5432"
+    volumes:
+      - mulhermais-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-mulhermais} -d ${DB_NAME:-mulhermais}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  mulhermais-db:
