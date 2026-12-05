@@ -1,13 +1,17 @@
 package com.mulhermais.chatbot;
 
-import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -15,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles({"dev", "h2"})
 class ChatbotFlowTest {
 
     @Autowired
@@ -23,16 +28,13 @@ class ChatbotFlowTest {
     private String start() throws Exception {
         String body = mvc.perform(get("/api/v1/chatbot/start")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("No que podemos ajudar?"))
-                .andExpect(jsonPath("$.options.length()").value(4))
+                .andExpect(jsonPath("$.options.length()").value(5))
                 .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.sessionId");
+        return com.jayway.jsonpath.JsonPath.read(body, "$.sessionId");
     }
 
-    private org.springframework.test.web.servlet.ResultActions send(String sid, Object optionId, String text)
-            throws Exception {
-        String json = "{\"sessionId\":\"%s\",\"optionId\":%s,\"payloadText\":%s}".formatted(sid, optionId,
-                text == null ? "null" : "\"" + text + "\"");
-        return mvc.perform(post("/api/v1/chatbot/process").contentType(MediaType.APPLICATION_JSON).content(json));
+    private ResultActions send(String sid, Object optionId, String text) throws Exception {
+        return com.mulhermais.TestSupport.send(mvc, sid, optionId, text);
     }
 
     @Test
@@ -46,7 +48,7 @@ class ChatbotFlowTest {
     void unsureThenBackToMenu() throws Exception {
         String sid = start();
         send(sid, 2, null).andExpect(jsonPath("$.step").value("INFO"));
-        send(sid, 5, null).andExpect(jsonPath("$.step").value("ROOT")).andExpect(jsonPath("$.options.length()").value(4));
+        send(sid, 5, null).andExpect(jsonPath("$.step").value("ROOT")).andExpect(jsonPath("$.options.length()").value(5));
     }
 
     @Test
@@ -54,7 +56,29 @@ class ChatbotFlowTest {
         String sid = start();
         send(sid, 4, null).andExpect(jsonPath("$.step").value("MODALITY"));
         send(sid, 6, null).andExpect(status().isOk()).andExpect(jsonPath("$.finished").value(true))
-                .andExpect(jsonPath("$.volunteers[0].name").value("Instituto Acolher (exemplo)"));
+                .andExpect(jsonPath("$.volunteers[0].name").value("Dra. Helena Costa (exemplo)"))
+                .andExpect(jsonPath("$.volunteers[0].id").isNumber());
+    }
+
+    @Test
+    void onlinePsychologicalHidesVolunteerAwaitingApproval() throws Exception {
+        String sid = start();
+        send(sid, 3, null);
+        send(sid, 6, null).andExpect(jsonPath("$.finished").value(true))
+                .andExpect(jsonPath("$.volunteers[*].name").value(hasItem("Dra. Ana Souza (exemplo)")))
+                .andExpect(jsonPath("$.volunteers[*].name").value(not(hasItem("Dra. Lúcia Teixeira (exemplo)"))));
+    }
+
+    @Test
+    void medicalInPersonByStateName() throws Exception {
+        String sid = start();
+        send(sid, 12, null).andExpect(jsonPath("$.step").value("MODALITY"));
+        send(sid, 7, null);
+        send(sid, null, "Rio Grande do Sul").andExpect(jsonPath("$.step").value("CITY"));
+        send(sid, null, "porto alegre").andExpect(jsonPath("$.finished").value(true))
+                .andExpect(jsonPath("$.message").value(containsString("Porto Alegre")))
+                .andExpect(jsonPath("$.volunteers[0].name").value("Dra. Carla Mendes (exemplo)"))
+                .andExpect(jsonPath("$.volunteers[0].city").value("Porto Alegre"));
     }
 
     @Test
@@ -64,7 +88,7 @@ class ChatbotFlowTest {
         send(sid, 7, null).andExpect(jsonPath("$.step").value("STATE"));
         send(sid, null, "sp").andExpect(jsonPath("$.step").value("CITY"));
         send(sid, null, "sao paulo").andExpect(jsonPath("$.finished").value(true))
-                .andExpect(jsonPath("$.volunteers[0].name").value("Clínica Mulher Viva (exemplo)"));
+                .andExpect(jsonPath("$.volunteers[0].name").value("Dra. Marina Alves (exemplo)"));
     }
 
     @Test
@@ -88,7 +112,16 @@ class ChatbotFlowTest {
         send(sid, 7, null);
         send(sid, null, "Bahia");
         send(sid, null, "Salvador").andExpect(jsonPath("$.step").value("CITY_RETRY"))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Ainda não temos")));
+                .andExpect(jsonPath("$.message").value(containsString("Ainda não temos")));
+    }
+
+    @Test
+    void textIsTrimmedBeforeLengthCheck() throws Exception {
+        String sid = start();
+        send(sid, 3, null);
+        send(sid, 7, null);
+        send(sid, null, "   SP" + " ".repeat(120)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.step").value("CITY"));
     }
 
     @Test

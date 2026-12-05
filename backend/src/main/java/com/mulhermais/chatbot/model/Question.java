@@ -3,28 +3,31 @@ package com.mulhermais.chatbot.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Mensagem/pergunta do bot, identificada por um código estável. */
+/** Mensagem/pergunta do bot (tb_chat_pergunta), identificada por um código estável. */
 @Entity
+@Table(name = "tb_chat_pergunta")
 @Getter
-@Setter
 @NoArgsConstructor
 public class Question {
 
     @Id
-    private Long id;
+    @Column(name = "id_pergunta")
+    private Integer id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "cd_pergunta", nullable = false, unique = true, length = 50)
     private String code;
 
-    @Column(nullable = false, length = 2000)
+    @Column(name = "ds_mensagem", nullable = false, length = 2000)
     private String message;
 
+    @Column(name = "ds_link_rotulo", length = 200)
     private String linkLabel;
+
+    @Column(name = "ds_link_url", length = 500)
     private String linkUrl;
 
     @OneToMany(mappedBy = "question")

@@ -1,0 +1,11 @@
+# Banco H2 em memória (modo PostgreSQL) para rodar sem Docker e nos testes.
+# Use junto com "dev": ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev,h2
+# Os dados somem quando a API para.
+spring:
+  datasource:
+    url: jdbc:h2:mem:mulhermais;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true

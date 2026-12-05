@@ -1,16 +1,23 @@
 package com.mulhermais.chatbot.service;
 
 import com.mulhermais.chatbot.dto.*;
-import com.mulhermais.chatbot.exception.InvalidInputException;
-import com.mulhermais.chatbot.exception.ResourceNotFoundException;
 import com.mulhermais.chatbot.model.*;
-import com.mulhermais.chatbot.repository.*;
+import com.mulhermais.chatbot.repository.ChatSessionRepository;
+import com.mulhermais.chatbot.repository.OptionRepository;
+import com.mulhermais.chatbot.repository.QuestionRepository;
+import com.mulhermais.common.InvalidInputException;
+import com.mulhermais.common.ResourceNotFoundException;
+import com.mulhermais.config.MulherMaisProperties;
+import com.mulhermais.localidade.Cidade;
+import com.mulhermais.localidade.Estado;
+import com.mulhermais.localidade.LocalidadeService;
+import com.mulhermais.voluntaria.Voluntaria;
+import com.mulhermais.voluntaria.VoluntariaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,19 +30,20 @@ public class ChatbotService {
 
     private final QuestionRepository questions;
     private final OptionRepository options;
-    private final StateRepository states;
-    private final CityRepository cities;
-    private final VolunteerRepository volunteers;
     private final ChatSessionRepository sessions;
+    private final LocalidadeService localidades;
+    private final VoluntariaRepository voluntarias;
+    private final MulherMaisProperties props;
 
-    public ChatbotService(QuestionRepository questions, OptionRepository options, StateRepository states,
-                          CityRepository cities, VolunteerRepository volunteers, ChatSessionRepository sessions) {
+    public ChatbotService(QuestionRepository questions, OptionRepository options, ChatSessionRepository sessions,
+                          LocalidadeService localidades, VoluntariaRepository voluntarias,
+                          MulherMaisProperties props) {
         this.questions = questions;
         this.options = options;
-        this.states = states;
-        this.cities = cities;
-        this.volunteers = volunteers;
         this.sessions = sessions;
+        this.localidades = localidades;
+        this.voluntarias = voluntarias;
+        this.props = props;
     }
 
     public ChatbotResponseDTO start() {
@@ -46,12 +54,11 @@ public class ChatbotService {
     }
 
     public ChatbotResponseDTO process(ChatbotRequestDTO req) {
-        ChatSession session = sessions.findById(req.sessionId())
-                .orElseThrow(() -> new ResourceNotFoundException("Sessão não encontrada: " + req.sessionId()));
+        ChatSession session = findActiveSession(req.sessionId());
 
         return switch (session.getStep()) {
             case ROOT -> onRoot(session, option(req, Set.of(OptionAction.REPORT, OptionAction.UNSURE,
-                    OptionAction.PSYCHOLOGICAL, OptionAction.LEGAL)));
+                    OptionAction.PSYCHOLOGICAL, OptionAction.LEGAL, OptionAction.MEDICAL)));
             case INFO -> onInfo(session, option(req, Set.of(OptionAction.BACK_TO_MENU)));
             case MODALITY -> onModality(session, option(req, Set.of(OptionAction.ONLINE, OptionAction.IN_PERSON)));
             case STATE -> onState(session, text(req, "Informe a sigla ou o nome do Estado."));
@@ -63,6 +70,18 @@ public class ChatbotService {
         };
     }
 
+    /** Sessão existente e ainda dentro do prazo (também usada pelo pedido de contato). */
+    public ChatSession findActiveSession(String sessionId) {
+        ChatSession session = sessions.findById(sessionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Sessão não encontrada: " + sessionId));
+        LocalDateTime limite = LocalDateTime.now().minus(props.getChatbot().getSessaoExpiraEm());
+        if (session.getUpdatedAt() != null && session.getUpdatedAt().isBefore(limite)) {
+            // A limpeza periódica (ChatSessionCleanup) apaga a sessão expirada.
+            throw new ResourceNotFoundException("Esta conversa expirou. Comece um novo atendimento.");
+        }
+        return session;
+    }
+
     // ---------- transições ----------
 
     private ChatbotResponseDTO onRoot(ChatSession s, Option chosen) {
@@ -72,11 +91,8 @@ public class ChatbotService {
             case UNSURE:
                 s.setStep(Step.INFO);
                 return ask(s, "UNSURE", Step.INFO, InputType.OPTION);
-            case PSYCHOLOGICAL:
-                s.setServiceType(ServiceType.PSYCHOLOGICAL);
-                break;
             default:
-                s.setServiceType(ServiceType.LEGAL);
+                s.setArea(chosen.getAction().area());
         }
         s.setStep(Step.MODALITY);
         return ask(s, "MODALITY", Step.MODALITY, InputType.OPTION);
@@ -96,10 +112,7 @@ public class ChatbotService {
     }
 
     private ChatbotResponseDTO onState(ChatSession s, String input) {
-        String wanted = normalize(input);
-        State state = states.findAll().stream()
-                .filter(st -> normalize(st.getUf()).equals(wanted) || normalize(st.getName()).equals(wanted))
-                .findFirst()
+        Estado state = localidades.buscarEstado(input)
                 .orElseThrow(() -> new InvalidInputException(
                         "Estado inválido: \"" + input + "\". Informe uma sigla (ex.: SP) ou o nome do Estado."));
         s.setStateId(state.getId());
@@ -108,22 +121,23 @@ public class ChatbotService {
     }
 
     private ChatbotResponseDTO onCity(ChatSession s, String input) {
-        String wanted = normalize(input);
-        City city = cities.findByStateId(s.getStateId()).stream()
-                .filter(c -> normalize(c.getName()).equals(wanted))
-                .findFirst().orElse(null);
+        Estado state = localidades.listarEstados().stream()
+                .filter(e -> e.getId().equals(s.getStateId())).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Estado da sessão não encontrado"));
+        Cidade city = localidades.buscarCidade(state, input).orElse(null);
 
         if (city == null) {
             return retryMenu(s, "CITY_NOT_FOUND");
         }
-        List<Volunteer> found = volunteers.findByServiceTypeAndCityIdOrderByName(s.getServiceType(), city.getId());
+        List<Voluntaria> found = voluntarias.findVisiveisPresencial(s.getArea().name(), city.getId());
         if (found.isEmpty()) {
             return retryMenu(s, "NO_VOLUNTEERS");
         }
         Question q = question("IN_PERSON_RESULT");
         s.setStep(Step.DONE);
-        return response(s, Step.DONE, InputType.NONE, q.getMessage().formatted(city.getName()), q,
-                found.stream().map(this::toDto).toList(), true);
+        String cityName = city.getNome();
+        return response(s, Step.DONE, InputType.NONE, q.getMessage().replace("%s", cityName), q,
+                found.stream().map(v -> toDto(v, cityName)).toList(), true);
     }
 
     private ChatbotResponseDTO onCityRetry(ChatSession s, Option chosen) {
@@ -137,14 +151,14 @@ public class ChatbotService {
     // ---------- respostas ----------
 
     private ChatbotResponseDTO onlineResult(ChatSession s) {
-        List<Volunteer> found = volunteers.findByServiceTypeAndRemoteTrueOrderByName(s.getServiceType());
+        List<Voluntaria> found = voluntarias.findVisiveisOnline(s.getArea().name());
         Question q = question("ONLINE_RESULT");
         s.setStep(Step.DONE);
         String message = found.isEmpty()
                 ? "No momento não há voluntárias disponíveis para atendimento online. Tente novamente mais tarde."
                 : q.getMessage();
         return response(s, Step.DONE, InputType.NONE, message, q,
-                found.stream().map(this::toDto).toList(), true);
+                found.stream().map(v -> toDto(v, null)).toList(), true);
     }
 
     private ChatbotResponseDTO retryMenu(ChatSession s, String code) {
@@ -202,14 +216,7 @@ public class ChatbotService {
                 .orElseThrow(() -> new IllegalStateException("Pergunta não cadastrada: " + code));
     }
 
-    private VolunteerDTO toDto(Volunteer v) {
-        return new VolunteerDTO(v.getName(), v.getDescription(), v.getEmail(), v.getPhone(),
-                v.getCity() == null ? null : v.getCity().getName());
-    }
-
-    /** Ignora acentos, caixa e espaços extras ("São  Paulo" == "sao paulo"). */
-    static String normalize(String s) {
-        String n = Normalizer.normalize(s.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return n.replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    private VolunteerDTO toDto(Voluntaria v, String city) {
+        return new VolunteerDTO(v.getId(), v.getNome(), v.getDescricao(), v.getEmail(), v.getTelefone(), city);
     }
 }

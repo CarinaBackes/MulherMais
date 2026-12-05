@@ -1,8 +1,51 @@
+# Configuração de produção. Tudo que muda entre ambientes vem de variáveis de ambiente
+# (veja .env.example na raiz do repositório).
 spring:
   application:
     name: backend
-  profiles:
-    default: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mulhermais}
+    username: ${DB_USERNAME:mulhermais}
+    password: ${DB_PASSWORD:mulhermais}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # O esquema é criado e evoluído pelo Flyway (database/migrations); o Hibernate só confere.
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  # SMTP: defina SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD.
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
+mulhermais:
+  cors:
+    origens-permitidas: ${CORS_ORIGINS:}
+  admin:
+    token: ${ADMIN_TOKEN:}
+  chatbot:
+    sessao-expira-em: 6h
+  ia:
+    api-key: ${ANTHROPIC_API_KEY:}
+    modelo: ${IA_MODELO:claude-opus-5-5}
+  contato:
+    remetente: ${MAIL_FROM:}
+    segredo-assinatura: ${CONTATO_SEGREDO:}
+    simular-envio: false
+  # Consulta automática do registro profissional. Sem URL, o registro fica PENDENTE para
+  # conferência manual. Exemplo:
+  # validacao:
+  #   CRM:
+  #     url: https://servico.exemplo/crm?numero={numero}&uf={uf}
+  #     autorizacao: Bearer ${CRM_API_TOKEN}
+  #     campo-nome: nome
+  #     campo-situacao: situacao
+  #     situacoes-ativas: [ATIVO, REGULAR]
 
 # Documentação Swagger desligada por padrão; só o perfil "dev" liga (application-dev.yml).
 springdoc:

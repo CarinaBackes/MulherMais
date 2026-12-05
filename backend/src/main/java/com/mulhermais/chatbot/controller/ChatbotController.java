@@ -3,7 +3,7 @@ package com.mulhermais.chatbot.controller;
 import com.mulhermais.chatbot.dto.ChatbotRequestDTO;
 import com.mulhermais.chatbot.dto.ChatbotResponseDTO;
 import com.mulhermais.chatbot.service.ChatbotService;
-import com.mulhermais.chatbot.exception.ApiError;
+import com.mulhermais.common.ApiError;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

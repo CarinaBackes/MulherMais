@@ -1,18 +1,15 @@
+# Perfil de desenvolvimento: Swagger, dados de exemplo e envio de e-mail simulado.
 spring:
-  datasource:
-    url: jdbc:h2:mem:mulhermais
-    username: sa
-    password:
-  h2:
-    console:
-      enabled: true
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    defer-datasource-initialization: true
-  sql:
-    init:
-      mode: always
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+mulhermais:
+  cors:
+    origens-permitidas: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173}
+  admin:
+    token: ${ADMIN_TOKEN:dev}
+  contato:
+    simular-envio: true
 
 springdoc:
   api-docs:
