@@ -49,7 +49,5 @@ AND unaccent(lower(C.nm_cidade)) = unaccent(lower('exemplo_nome_da_cidade'))
 AND unaccent(lower(E.uf_estado)) = unaccent(lower('exemplo_uf_estado'));
 
 
--- database: mulhermais
--- usuário: mariaviana
--- senha: 123456
--- host: 200.19.1.18
+-- As credenciais de acesso ao banco NÃO devem ficar no repositório.
+-- Configure-as por variáveis de ambiente (DB_URL, DB_USERNAME, DB_PASSWORD).

@@ -27,15 +27,12 @@ ALTER TABLE tb_cidade
 ADD CONSTRAINT fk_cidade_estado FOREIGN KEY (id_estado)
 REFERENCES tb_estado (id_estado) ON DELETE CASCADE;
 
-SELECT * from tb_estado where uf_estado = 'RS';
-
--- Inserindo cidades do RS (id_estado = resultado da consulta acima)
-INSERT INTO tb_cidade (id_estado, nm_cidade) VALUES
-(21, 'Porto Alegre'),
-(21, 'Canoas'),
-(21, 'Gravataí'),
-(21, 'Esteio'),
-(21, 'Sapucaia do Sul');
+-- Inserindo cidades do RS (o id do estado é buscado pela sigla, sem depender da ordem de inserção)
+INSERT INTO tb_cidade (id_estado, nm_cidade)
+SELECT E.id_estado, C.nm_cidade
+FROM tb_estado E,
+     (VALUES ('Porto Alegre'), ('Canoas'), ('Gravataí'), ('Esteio'), ('Sapucaia do Sul')) AS C(nm_cidade)
+WHERE E.uf_estado = 'RS';
 
 ---------------------------------------------------------------------------
 

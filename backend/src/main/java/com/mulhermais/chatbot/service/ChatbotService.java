@@ -187,14 +187,14 @@ public class ChatbotService {
     }
 
     private String text(ChatbotRequestDTO req, String blankMessage) {
-        String t = req.payloadText();
-        if (t == null || t.isBlank()) {
+        String t = req.payloadText() == null ? "" : req.payloadText().trim();
+        if (t.isEmpty()) {
             throw new InvalidInputException(blankMessage);
         }
         if (t.length() > MAX_TEXT_LENGTH) {
             throw new InvalidInputException("Texto muito longo (máximo " + MAX_TEXT_LENGTH + " caracteres).");
         }
-        return t.trim();
+        return t;
     }
 
     private Question question(String code) {
