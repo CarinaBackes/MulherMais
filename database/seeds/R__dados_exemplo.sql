@@ -41,7 +41,7 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM tb_voluntarios X WHERE X.email = V.email);
 
 -- Registro profissional de cada voluntária ---------------------------------
-INSERT INTO tb_registros_profissionais (id_voluntario, sg_conselho, nr_registro, id_estado,
+INSERT INTO tb_registros_profissionais (id_voluntario, nm__registro_profissional, num__registro_profissional, id_estado,
                                       st_validacao, ds_resultado, dt_consulta)
 SELECT V.id_voluntario, R.sg, R.nr, E.id_estado, R.st, 'Registro fictício (dados de exemplo).', CURRENT_TIMESTAMP
 FROM (VALUES

@@ -53,7 +53,7 @@ WHERE A.cd_auxilio = 'MEDICA'
 
 -- Fila da equipe: cadastros aguardando aprovação, com a situação do registro
 SELECT V.id_voluntario, V.nm_voluntario, V.email, V.dt_cadastro,
-       R.sg_conselho, R.nr_registro, E.uf_estado AS uf_registro, R.st_validacao, R.ds_resultado
+       R.nm__registro_profissional AS conselho, R.num__registro_profissional AS numero, E.uf_estado AS uf_registro, R.st_validacao, R.ds_resultado
 FROM tb_voluntarios V
 JOIN tb_registros_profissionais R ON R.id_voluntario = V.id_voluntario
 JOIN tb_estado E ON E.id_estado = R.id_estado

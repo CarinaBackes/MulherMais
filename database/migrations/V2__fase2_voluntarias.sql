@@ -60,18 +60,15 @@ ALTER TABLE tb_voluntarios ADD CONSTRAINT ck_st_aprovacao
     CHECK (st_aprovacao IN ('AGUARDANDO', 'APROVADO', 'REPROVADO'));
 
 -- tb_registros_profissionais: CRP, OAB ou CRM da voluntária ----------------
--- A tabela já existe desde a V1 (criada pela equipe). Aqui ela ganha nomes de
--- coluna padronizados, chave primária e o resultado da conferência na consulta
--- pública oficial. Se o banco já tiver registros, o conselho precisa estar
--- escrito como CRP, OAB ou CRM (maiúsculas e espaços são ajustados abaixo).
-ALTER TABLE tb_registros_profissionais RENAME COLUMN id_registro_profissional TO id_registro;
-ALTER TABLE tb_registros_profissionais RENAME COLUMN nm__registro_profissional TO sg_conselho;
-ALTER TABLE tb_registros_profissionais RENAME COLUMN num__registro_profissional TO nr_registro;
-
-UPDATE tb_registros_profissionais SET sg_conselho = UPPER(TRIM(sg_conselho)), nr_registro = TRIM(nr_registro);
-
-ALTER TABLE tb_registros_profissionais ALTER COLUMN sg_conselho SET DATA TYPE VARCHAR(3);
-ALTER TABLE tb_registros_profissionais ALTER COLUMN nr_registro SET DATA TYPE VARCHAR(20);
+-- A tabela já existe desde a V1 (criada pela equipe) e mantém as colunas
+-- originais: nm__registro_profissional guarda o conselho (CRP, OAB ou CRM) e
+-- num__registro_profissional o número. Aqui ela ganha chave primária e o
+-- resultado da conferência na consulta pública oficial. Se o banco já tiver
+-- registros, o conselho precisa estar escrito como CRP, OAB ou CRM (maiúsculas
+-- e espaços são ajustados abaixo).
+UPDATE tb_registros_profissionais
+SET nm__registro_profissional = UPPER(TRIM(nm__registro_profissional)),
+    num__registro_profissional = TRIM(num__registro_profissional);
 
 -- PENDENTE: aguardando conferência manual; VALIDADO: registro ativo e nome
 -- conferindo; INVALIDO: registro inexistente, inativo ou de outra pessoa.
@@ -82,13 +79,13 @@ ALTER TABLE tb_registros_profissionais ADD COLUMN ds_resultado VARCHAR(500);
 ALTER TABLE tb_registros_profissionais ADD COLUMN dt_consulta TIMESTAMP;
 
 ALTER TABLE tb_registros_profissionais
-ADD CONSTRAINT pk_tb_registros_profissionais PRIMARY KEY (id_registro);
+ADD CONSTRAINT pk_tb_registros_profissionais PRIMARY KEY (id_registro_profissional);
 
 ALTER TABLE tb_registros_profissionais
-ADD CONSTRAINT unq_registro_conselho UNIQUE (sg_conselho, id_estado, nr_registro);
+ADD CONSTRAINT unq_registro_conselho UNIQUE (nm__registro_profissional, id_estado, num__registro_profissional);
 
 ALTER TABLE tb_registros_profissionais
-ADD CONSTRAINT ck_sg_conselho CHECK (sg_conselho IN ('CRP', 'OAB', 'CRM'));
+ADD CONSTRAINT ck_conselho CHECK (nm__registro_profissional IN ('CRP', 'OAB', 'CRM'));
 
 ALTER TABLE tb_registros_profissionais
 ADD CONSTRAINT ck_st_validacao CHECK (st_validacao IN ('PENDENTE', 'VALIDADO', 'INVALIDO'));

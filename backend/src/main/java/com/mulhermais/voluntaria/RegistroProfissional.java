@@ -18,7 +18,7 @@ public class RegistroProfissional {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_registro")
+    @Column(name = "id_registro_profissional")
     private Integer id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
@@ -26,10 +26,10 @@ public class RegistroProfissional {
     private Voluntaria voluntaria;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "sg_conselho", nullable = false, length = 3)
+    @Column(name = "nm__registro_profissional", nullable = false, length = 100)
     private Conselho conselho;
 
-    @Column(name = "nr_registro", nullable = false, length = 20)
+    @Column(name = "num__registro_profissional", nullable = false, length = 50)
     private String numero;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)

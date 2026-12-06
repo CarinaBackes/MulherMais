@@ -14,7 +14,7 @@ import java.util.List;
 @RequestMapping("/api/v1/localidades")
 public class LocalidadeController {
 
-    public record EstadoDTO(String uf, String nome) {
+    public record EstadoDTO(Integer id, String uf, String nome) {
     }
 
     private final LocalidadeService service;
@@ -26,7 +26,7 @@ public class LocalidadeController {
     @Operation(summary = "Lista os 27 estados")
     @GetMapping("/estados")
     public List<EstadoDTO> estados() {
-        return service.listarEstados().stream().map(e -> new EstadoDTO(e.getUf(), e.getNome())).toList();
+        return service.listarEstados().stream().map(e -> new EstadoDTO(e.getId(), e.getUf(), e.getNome())).toList();
     }
 
     @Operation(summary = "Lista as cidades já cadastradas em um estado")

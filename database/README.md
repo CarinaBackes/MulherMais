@@ -14,7 +14,7 @@ PostgreSQL. As tabelas são criadas e atualizadas pela própria API com o
 | Versão | Conteúdo |
 |---|---|
 | `V1__estrutura_inicial` | Estrutura original: estados, cidades, tipos de auxílio, voluntárias, modalidades online/presencial e `tb_registros_profissionais`. |
-| `V2__fase2_voluntarias` | Fase 2: área médica; dados do formulário "Seja voluntária" (telefone, aceite do termo, aprovação da equipe); `tb_registros_profissionais` ganha chave primária, nomes de coluna padronizados e o status da conferência; `tb_solicitacao_contato` (registro dos pedidos de contato, **sem** o texto). |
+| `V2__fase2_voluntarias` | Fase 2: área médica; dados do formulário "Seja voluntária" (telefone, aceite do termo, aprovação da equipe); `tb_registros_profissionais` ganha chave primária e o status da conferência (as colunas originais da equipe continuam com o mesmo nome); `tb_solicitacao_contato` (registro dos pedidos de contato, **sem** o texto). |
 | `V3__chatbot` | Perguntas e opções do chatbot (antes ficavam em `data.sql`) e as sessões de conversa. |
 
 ### Regra de visibilidade
