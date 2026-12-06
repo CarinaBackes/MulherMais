@@ -47,9 +47,3 @@ AND MP.id_cidade = C.id_cidade
 AND C.id_estado = E.id_estado
 AND unaccent(lower(C.nm_cidade)) = unaccent(lower('exemplo_nome_da_cidade'))
 AND unaccent(lower(E.uf_estado)) = unaccent(lower('exemplo_uf_estado'));
-
-
--- database: mulhermais
--- usuário: mariaviana
--- senha: 123456
--- host: 200.19.1.18
