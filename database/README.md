@@ -24,17 +24,32 @@ registro profissional `VALIDADO` em `tb_registros_profissionais`.
 
 ### Banco que já existia antes da fase 2
 
-Se o banco foi criado com o antigo `script.sql` (igual ao `V1`), marque essa versão como
-aplicada na primeira vez que a API subir e o Flyway aplica só o `V2` em diante:
+Se o banco foi criado com o `script.sql` da fase 1, ele já tem a estrutura da `V1`. Na primeira
+vez que a API subir nele, marque a `V1` como aplicada para o Flyway rodar só da `V2` em diante.
 
-```bash
-SPRING_FLYWAY_BASELINE_ON_MIGRATE=true SPRING_FLYWAY_BASELINE_VERSION=1 ./mvnw spring-boot:run
-```
+1. Faça um backup (`pg_dump`).
+2. Gere o pacote da API e rode **sem o perfil `dev`** (o perfil `dev` carrega as voluntárias de
+   exemplo, que são fictícias e já aparecem no chat):
 
-Se as tabelas antigas estão no schema `mulhermais` (e não no `public`), acrescente
-`?currentSchema=mulhermais` ao `DB_URL`. Faça um backup antes (`pg_dump`). Voluntárias antigas ficam como `AGUARDANDO` e os registros já cadastrados ficam `PENDENTE`; a
-equipe confere e aprova antes de elas voltarem a aparecer. O conselho de cada registro antigo
-precisa estar escrito como `CRP`, `OAB` ou `CRM`, senão a V2 falha (corrija e rode de novo).
+   ```bash
+   cd backend
+   ./mvnw -DskipTests package
+   java -jar target/backend-0.2.0-SNAPSHOT.jar --spring.flyway.baseline-on-migrate=true --spring.flyway.baseline-version=1
+   ```
+
+   Com as variáveis `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` apontando para o banco. Se as tabelas
+   estão no schema `mulhermais` (e não no `public`), acrescente `?currentSchema=mulhermais` ao `DB_URL`.
+
+Depois disso as opções `baseline` não são mais necessárias.
+
+O que acontece com os dados: voluntárias já cadastradas ficam `AGUARDANDO` e os registros
+profissionais ficam `PENDENTE`, então ninguém aparece no chat até a equipe conferir e aprovar.
+Estados, cidades e tipos de auxílio são mantidos.
+
+A `V2` só falha se `tb_registros_profissionais` já tiver dados fora do padrão: o conselho tem
+que ser `CRP`, `OAB` ou `CRM` (maiúsculas e espaços são ajustados sozinhos), o número com até
+20 caracteres, e sem o mesmo registro repetido. No PostgreSQL a migração é desfeita por inteiro
+se falhar; corrija os dados e rode de novo.
 
 ## Diagrama
 

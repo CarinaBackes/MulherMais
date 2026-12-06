@@ -101,7 +101,7 @@ conhece essa história.
 
 - Senha, usuário e endereço do banco estavam em `consultas.sql`. Foram removidos do arquivo, mas
   **continuam no histórico do Git: troque essa senha**.
-- `script.sql`: `SELECT` solto que quebrava o script e cidades inseridas com id fixo.
+- `script.sql`: cidades inseridas com o id fixo 21 (dependia da ordem de inserção dos estados) e um `SELECT` de conferência no meio do script.
 - O tamanho do texto no chat era conferido antes de remover os espaços das pontas.
 - Sessões do chat nunca expiravam; agora expiram em 6 horas e são apagadas.
 - O perfil `dev` (Swagger aberto, dados de exemplo) era o padrão também em produção; agora só vale

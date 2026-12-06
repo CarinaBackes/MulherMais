@@ -5,7 +5,7 @@
 -- Credenciais de acesso NÃO ficam no repositório: use variáveis de ambiente
 -- (DB_URL, DB_USERNAME, DB_PASSWORD).
 --
--- unaccent() ignora acentos nas buscas por nome; habilite uma vez por banco:
+-- unaccent() ignora acentos nas buscas por nome. Habilite uma vez por banco:
 CREATE EXTENSION IF NOT EXISTS unaccent;
 -- =========================================================================
 

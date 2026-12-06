@@ -38,6 +38,9 @@ A API sobe em `http://localhost:8080`, cria as tabelas sozinha e, no perfil `dev
 - **simula** o envio de e-mails (nada sai do servidor);
 - aceita o token `dev` no painel da equipe.
 
+> **Use o perfil `dev` só com o banco local (Docker ou H2), nunca no banco real:** ele cadastra
+> voluntárias fictícias que aparecem no chat.
+
 ### 2. Site (front-end)
 
 ```bash
