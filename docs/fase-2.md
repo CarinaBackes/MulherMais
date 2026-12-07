@@ -99,8 +99,6 @@ conhece essa história.
 
 ## Segurança da usuária
 
-- Botão **"Sair rápido"** no topo de todas as páginas: troca o Mulher+ por uma pesquisa neutra no
-  Google sem deixar o site no botão "voltar" da aba e apaga o que o site guardou na sessão.
 - O chat não guarda o que a usuária digita, e o pedido de contato só envia o que ela autorizou.
 - No site publicado, se a API estiver fora do ar, o chat avisa e mostra os telefones 190 e 180,
   em vez de mostrar voluntárias de exemplo.

@@ -48,37 +48,6 @@ function useActiveSection(enabled) {
   return activeSection
 }
 
-/** Endereço neutro para onde o botão "Sair rápido" leva. */
-const SAIDA_RAPIDA_URL = 'https://www.google.com/search?q=previs%C3%A3o+do+tempo'
-
-/**
- * Saída rápida: troca a página atual por um site neutro sem deixar o Mulher+ no botão
- * "voltar" desta aba e apaga o que o site guardou nesta sessão.
- */
-function sairRapido() {
-  try {
-    window.sessionStorage.clear()
-  } catch {
-    // navegação privada ou armazenamento bloqueado: segue para a saída mesmo assim
-  }
-  window.location.replace(SAIDA_RAPIDA_URL)
-}
-
-function ExitIcon() {
-  return (
-    <svg className="header__exit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
 export default function Header({ activeView = 'home' }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const activeSection = useActiveSection(activeView === 'home')
@@ -148,16 +117,6 @@ export default function Header({ activeView = 'home' }) {
         </nav>
 
         <div className="header__actions">
-          <button
-            type="button"
-            className="header__exit"
-            title="Sai do Mulher+ na hora e abre um site neutro"
-            onClick={sairRapido}
-          >
-            <ExitIcon />
-            Sair rápido
-          </button>
-
           <button
             type="button"
             className="header__toggle"
