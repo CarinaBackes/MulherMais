@@ -19,7 +19,7 @@ const PROJETOS = [
   {
     titulo: 'Guia do boletim de ocorrência online',
     texto:
-      'Passo a passo para registrar a ocorrência pela delegacia eletrônica do seu estado, com os telefones de emergência.',
+      'Passo a passo para registrar a ocorrência na Delegacia Online da Mulher do Rio Grande do Sul, com os telefones de emergência.',
     href: '#materiais',
     acao: 'Ver o guia',
   },

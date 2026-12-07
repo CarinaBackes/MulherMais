@@ -146,3 +146,14 @@
 .painel-selo--invalido {
   color: #8a1538;
 }
+
+/* Aviso de "alteração salva": fixo embaixo, para ser visto mesmo com a lista rolada. */
+.painel__aviso {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 20;
+  width: min(92vw, 560px);
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-button);
+}

@@ -75,8 +75,10 @@ npm run dev
 ```
 
 Abra `http://localhost:5173`. O Vite repassa as chamadas de `/api` para `http://localhost:8080`.
-Se a API não estiver rodando, o chat entra em **modo demonstração** com os mesmos dados de exemplo.
-Para usar outra URL de API, defina `VITE_API_URL` antes de rodar o Vite.
+Se a API não estiver rodando, o chat entra em **modo demonstração** com os mesmos dados de exemplo
+(só no `npm run dev`). No site publicado (`npm run build`), sem a API o chat mostra um aviso com os
+telefones 190 e 180, e nunca voluntárias fictícias; para publicar uma versão de demonstração sem
+API, gere o build com `VITE_MODO_DEMO=true`. Para usar outra URL de API, defina `VITE_API_URL`.
 
 | Endereço | Página |
 |---|---|

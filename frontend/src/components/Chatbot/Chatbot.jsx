@@ -8,6 +8,16 @@ import './Chatbot.css'
 
 const WELCOME_MESSAGE = 'Olá, como podemos ajudar você?'
 
+/**
+ * Sem a API, o chat pode rodar em "modo demonstração", com voluntárias fictícias.
+ * Isso só vale no desenvolvimento (npm run dev) ou com VITE_MODO_DEMO=true: no site
+ * publicado, uma usuária nunca deve receber contatos de exemplo como se fossem reais.
+ */
+const MODO_DEMO_PERMITIDO = import.meta.env.DEV || import.meta.env.VITE_MODO_DEMO === 'true'
+
+const ERRO_INICIO =
+  'Não foi possível abrir o chat agora. Tente novamente em instantes. Em perigo imediato, ligue 190; para orientação sobre violência contra a mulher, ligue 180.'
+
 function sleep(ms) {
   return new Promise((resolve) => {
     window.setTimeout(resolve, ms)
@@ -274,7 +284,15 @@ export default function Chatbot() {
       } else {
         try {
           data = await startChat()
-        } catch {
+        } catch (error) {
+          if (!MODO_DEMO_PERMITIDO) {
+            throw new ApiError(
+              error instanceof ApiError && error.status >= 400 && error.status < 500
+                ? error.message
+                : ERRO_INICIO,
+              error instanceof ApiError ? error.status : 0,
+            )
+          }
           engineRef.current = 'local'
           localRef.current = createLocalChatbot()
           setUsingLocal(true)
@@ -442,7 +460,14 @@ export default function Chatbot() {
           <p className="chat__status">
             <span className="chat__status-dot" aria-hidden="true" />
             Atendimento anônimo e seguro
-            {usingLocal && <span className="chat__demo">modo demonstração</span>}
+            {usingLocal && (
+              <span
+                className="chat__demo"
+                title="A API não respondeu: o chat está usando voluntárias de exemplo (fictícias)."
+              >
+                modo demonstração · dados fictícios
+              </span>
+            )}
           </p>
 
           <button type="button" className="chat__restart" onClick={restart}>

@@ -44,6 +44,15 @@ function mensagemDeErro(error) {
   return error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.'
 }
 
+/** Resumo do que mudou, a partir da voluntária devolvida pela API. */
+function descreverResultado(voluntaria) {
+  if (!voluntaria?.nome) return 'Alteração salva.'
+  const situacao = ROTULO_APROVACAO[voluntaria.statusAprovacao] ?? voluntaria.statusAprovacao
+  return voluntaria.visivelNoChatbot
+    ? `${voluntaria.nome}: ${situacao.toLowerCase()}. Já aparece no chatbot.`
+    : `${voluntaria.nome}: ${situacao.toLowerCase()}. Ainda não aparece no chatbot (precisa de registro validado e cadastro aprovado).`
+}
+
 function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
   const [observacao, setObservacao] = useState(voluntaria.observacaoEquipe ?? '')
 
@@ -211,6 +220,13 @@ export default function PainelEquipe() {
     void carregar()
   }, [carregar])
 
+  // O aviso aparece fixo na parte de baixo da tela e some sozinho.
+  useEffect(() => {
+    if (!aviso) return undefined
+    const timer = window.setTimeout(() => setAviso(null), 7000)
+    return () => window.clearTimeout(timer)
+  }, [aviso])
+
   const entrar = (event) => {
     event.preventDefault()
     const valor = tokenDigitado.trim()
@@ -227,8 +243,8 @@ export default function PainelEquipe() {
     setErro(null)
     setAviso(null)
     try {
-      await acao()
-      setAviso('Alteração salva.')
+      const resultado = await acao()
+      setAviso(descreverResultado(resultado))
       await carregar()
     } catch (error) {
       setErro(mensagemDeErro(error))
@@ -312,7 +328,7 @@ export default function PainelEquipe() {
           </p>
         )}
         {aviso && (
-          <p className="form-success" role="status">
+          <p className="form-success painel__aviso" role="status">
             {aviso}
           </p>
         )}

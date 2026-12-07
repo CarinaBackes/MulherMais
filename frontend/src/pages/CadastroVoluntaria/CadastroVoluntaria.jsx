@@ -7,6 +7,12 @@ import './CadastroVoluntaria.css'
 const MAX_CIDADES = 20
 const DESCRICAO_MAX = 500
 
+const EXEMPLO_APRESENTACAO = {
+  PSICOLOGICA: 'Ex.: Psicóloga clínica, atendo por vídeo às terças e quintas.',
+  JURIDICA: 'Ex.: Advogada de família, oriento sobre medida protetiva, guarda e divórcio.',
+  MEDICA: 'Ex.: Médica clínica geral, oriento online e atendo em consultório às segundas.',
+}
+
 const VAZIO = {
   nome: '',
   email: '',
@@ -134,6 +140,20 @@ export default function CadastroVoluntaria() {
   const set = (campo) => (event) => {
     const valor = event.target.type === 'checkbox' ? event.target.checked : event.target.value
     setDados((atual) => ({ ...atual, [campo]: valor }))
+  }
+
+  // Ao marcar "Presencial", a primeira cidade já vem com a UF do registro.
+  const alternarPresencial = (event) => {
+    const marcado = event.target.checked
+    setDados((atual) => {
+      const primeira = atual.cidades[0]
+      const vazia = atual.cidades.length === 1 && !primeira.uf && !primeira.cidade.trim()
+      return {
+        ...atual,
+        presencial: marcado,
+        cidades: marcado && vazia ? [{ uf: atual.ufRegistro, cidade: '' }] : atual.cidades,
+      }
+    })
   }
 
   const alterarCidade = (indice, valor) =>
@@ -354,7 +374,7 @@ export default function CadastroVoluntaria() {
                   Online
                 </label>
                 <label className="form-choice">
-                  <input type="checkbox" checked={dados.presencial} onChange={set('presencial')} />
+                  <input type="checkbox" checked={dados.presencial} onChange={alternarPresencial} />
                   Presencial
                 </label>
               </div>
@@ -402,7 +422,7 @@ export default function CadastroVoluntaria() {
                   id="cad-descricao"
                   className="form-textarea"
                   maxLength={DESCRICAO_MAX}
-                  placeholder="Ex.: Psicóloga clínica, atendo por vídeo às terças e quintas."
+                  placeholder={EXEMPLO_APRESENTACAO[dados.area] ?? EXEMPLO_APRESENTACAO.PSICOLOGICA}
                   value={dados.descricao}
                   onChange={set('descricao')}
                 />

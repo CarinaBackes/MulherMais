@@ -77,7 +77,7 @@ function Home() {
 
         <Card
           title="Informação, apoio e proteção."
-          description="Em poucos passos, encontramos opções de ajuda perto de você. Tudo aqui é confidencial e você pode sair quando quiser sem deixar rastros."
+          description="Em poucos passos, encontramos opções de ajuda perto de você. Tudo aqui é confidencial, e o botão “Sair rápido”, no topo da página, fecha o site na hora."
         >
           <div className="cards__links">
             {QUICK_LINKS.map((link) => (
