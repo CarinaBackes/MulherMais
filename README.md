@@ -3,6 +3,31 @@
 Plataforma que acolhe mulheres em situação de violência e as conecta a informação e a
 profissionais voluntárias (psicólogas, advogadas e médicas) com registro profissional conferido.
 
+## Como iniciar (jeito rápido)
+
+1. Instale, se ainda não tiver:
+   - **Java 21 (JDK)**: https://adoptium.net/ (no Windows: `winget install EclipseAdoptium.Temurin.21.JDK`);
+   - **Node.js LTS**: https://nodejs.org/ (no Windows: `winget install OpenJS.NodeJS.LTS`).
+2. Baixe o projeto (botão **Code → Download ZIP** no GitHub) e descompacte.
+3. Dentro da pasta descompactada:
+   - **Windows:** clique duas vezes em **`iniciar.bat`**. Se o Windows avisar que o arquivo veio
+     da internet, clique em "Mais informações → Executar assim mesmo";
+   - **Linux/macOS:** no terminal, `bash iniciar.sh`.
+
+O script confere o Java e o Node, instala o que falta do site e abre duas janelas: a API e o site.
+Quando tudo estiver pronto, o navegador abre em `http://localhost:5173`. **A primeira vez leva
+alguns minutos** (precisa de internet para baixar as dependências); depois é rápido.
+
+| Endereço | Página |
+|---|---|
+| `http://localhost:5173/#ajuda` | Chat de acolhimento |
+| `http://localhost:5173/#voluntaria` | Cadastro "Seja voluntária" |
+| `http://localhost:5173/#equipe` | Painel da equipe (token: `dev`) |
+
+Esse é o **modo local de demonstração**: banco em memória com voluntárias fictícias (os dados
+somem ao fechar), e-mails apenas simulados. Nada é gravado no banco real. Para parar, feche as
+janelas "Mulher+ API" e "Mulher+ Site" (no Linux/macOS, `Ctrl+C`).
+
 ## Estrutura do repositório
 
 | Pasta | O que tem |
