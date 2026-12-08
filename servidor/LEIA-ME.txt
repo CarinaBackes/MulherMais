@@ -1,0 +1,37 @@
+MULHER+ — PACOTE DO SERVIDOR
+
+O que tem nesta pasta
+  mulhermais.jar          a API; ela também serve as páginas do site
+  site\                   as páginas do site
+  .env                    a configuração: banco, chaves da equipe, e-mail (NÃO compartilhe)
+  iniciar-servidor.bat    liga tudo no Windows (clique duas vezes)
+  iniciar-servidor.sh     liga tudo no Linux (bash iniciar-servidor.sh)
+
+Antes da primeira vez
+  1. Java 17 ou mais novo instalado no servidor.
+  2. No .env, preencha DB_URL, DB_USERNAME e DB_PASSWORD (tire o # da frente da linha).
+  3. Faça um backup do banco (pg_dump). Na primeira vez a API cria e atualiza as tabelas.
+  4. Banco que já existia antes (criado com o script.sql da fase 1): só na primeira vez,
+     tire o # das linhas SPRING_FLYWAY_BASELINE_ON_MIGRATE e SPRING_FLYWAY_BASELINE_VERSION
+     no .env. Depois que a API ligar, coloque o # de volta.
+
+Ligar
+  Windows: clique duas vezes em iniciar-servidor.bat
+  Linux:   bash iniciar-servidor.sh
+  Fica pronto quando aparecer "Started BackendApplication".
+  Site:              http://<endereço do servidor>:8080/
+  Painel da equipe:  http://<endereço do servidor>:8080/#equipe
+  Outra porta: SERVER_PORT=... no .env.
+
+Na internet, use HTTPS
+  As chaves da equipe e os dados das voluntárias passam pela rede. Publique o site com
+  HTTPS (por exemplo, atrás do proxy/nginx do servidor), nunca em http:// aberto.
+
+Painel da equipe
+  Cada pessoa entra com a própria chave (linha ADMIN_TOKENS do .env).
+  Tirar o acesso de alguém: apague a parte Nome:chave dela no .env e ligue de novo.
+  5 chaves erradas seguidas bloqueiam o endereço por 15 minutos.
+
+Atualizar para uma versão nova
+  Na pasta do projeto, rode gerar-pacote.bat de novo: troca o mulhermais.jar e o site,
+  e mantém o .env desta pasta.

@@ -95,15 +95,26 @@ cd frontend && npm run build
 
 ## Produção
 
-A API roda **sem perfil** (`java -jar backend.jar`) e lê a configuração do arquivo `.env`
-(na pasta onde foi iniciada ou na de cima) ou de variáveis de ambiente, que têm prioridade.
-O modo de teste (`iniciar.bat`, perfil `dev`) nunca lê o `.env`. Copie [`.env.example`](.env.example) para `.env` e preencha:
+1. Copie [`.env.example`](.env.example) para `.env` e preencha (tabela abaixo).
+2. Clique duas vezes em `gerar-pacote.bat`. Ele monta a pasta `pacote/` com a API
+   (`mulhermais.jar`), que também serve as páginas do site, o `.env` e os scripts para ligar.
+3. Faça o backup do banco (`pg_dump`). Na primeira vez a API cria e atualiza as tabelas.
+4. Na pasta `pacote/` (ou numa cópia dela no servidor), clique duas vezes em
+   `iniciar-servidor.bat` (Linux: `bash iniciar-servidor.sh`). O site fica em
+   `http://<servidor>:8080/` e o painel da equipe em `http://<servidor>:8080/#equipe`.
+   Na internet, publique com HTTPS (por exemplo, atrás de um nginx).
+
+O `iniciar-servidor` lê o `.env` da pasta do pacote; variáveis do sistema têm prioridade.
+O modo de teste (`iniciar.bat`) nunca lê o `.env`. Para atualizar, rode `gerar-pacote.bat`
+de novo: ele troca a API e o site e mantém o `.env` do pacote. Detalhes em `servidor/LEIA-ME.txt`.
 
 | Variável | Para quê |
 |---|---|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Conexão com o PostgreSQL. |
 | `ADMIN_TOKENS` | Uma chave por pessoa da equipe: `Maria:chave,Andre:chave,Carina:chave`. Sem ela, o painel fica bloqueado. Veja [docs/fase-2.md](docs/fase-2.md#painel-da-equipe). |
-| `CORS_ORIGINS` | Endereço do site que pode chamar a API. |
+| `SPRING_FLYWAY_BASELINE_ON_MIGRATE`, `SPRING_FLYWAY_BASELINE_VERSION` | Só na primeira vez num banco que já existia antes (veja [database/README.md](database/README.md#banco-que-já-existia-antes-da-fase-2)). |
+| `SERVER_PORT` | Porta do servidor (padrão 8080). |
+| `CORS_ORIGINS` | Só se o site ficar em outro endereço que a API. |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `MAIL_FROM` | Envio dos pedidos de contato por e-mail (SMTP). Sem SMTP, o pedido de contato responde que o serviço está indisponível. |
 | `CONTATO_SEGREDO` | Assina a prévia do e-mail para garantir que o texto enviado é o que a usuária leu. |
 | `ANTHROPIC_API_KEY` | Opcional. Com a chave, a IA redige o e-mail; sem ela, usa um texto padrão. |

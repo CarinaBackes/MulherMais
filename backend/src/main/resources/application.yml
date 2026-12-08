@@ -14,6 +14,11 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  web:
+    resources:
+      # No pacote de produção (gerar-pacote.bat) o site fica na pasta "site" ao lado da API,
+      # e a própria API serve as páginas: tudo num endereço só.
+      static-locations: classpath:/static/,file:./site/
   # SMTP: defina SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD.
   mail:
     properties:
@@ -56,12 +61,3 @@ springdoc:
   swagger-ui:
     enabled: false
 
----
-# Fora do perfil dev, a API também lê o arquivo .env (se existir) da pasta onde foi iniciada
-# ou da pasta de cima. Variáveis do sistema têm prioridade sobre o arquivo. O perfil dev
-# (iniciar.bat e testes) nunca lê o .env, para não usar o banco nem as chaves de verdade.
-spring:
-  config:
-    activate:
-      on-profile: "!dev"
-    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"

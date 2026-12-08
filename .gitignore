@@ -11,3 +11,6 @@ dist
 *.iml
 .DS_Store
 Thumbs.db
+
+# Pacote do servidor gerado pelo gerar-pacote.bat (tem o .env com senhas e chaves)
+pacote/
