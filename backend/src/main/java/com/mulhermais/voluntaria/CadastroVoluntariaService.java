@@ -3,22 +3,17 @@ package com.mulhermais.voluntaria;
 import com.mulhermais.common.ConflictException;
 import com.mulhermais.common.InvalidInputException;
 import com.mulhermais.common.Textos;
-import com.mulhermais.config.MulherMaisProperties;
-import com.mulhermais.contato.LimiteDeTaxa;
 import com.mulhermais.localidade.Cidade;
 import com.mulhermais.localidade.Estado;
 import com.mulhermais.localidade.LocalidadeService;
 import com.mulhermais.voluntaria.dto.CadastroVoluntariaRequest;
 import com.mulhermais.voluntaria.dto.CadastroVoluntariaResponse;
 import com.mulhermais.voluntaria.dto.CidadeAtendidaRequest;
-import com.mulhermais.voluntaria.identidade.IdentidadeService;
-import com.mulhermais.voluntaria.protecao.VerificacaoCaptcha;
 import com.mulhermais.voluntaria.validacao.ConsultaRegistroService;
 import com.mulhermais.voluntaria.validacao.ConsultaRegistroService.Conferencia;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,16 +30,11 @@ public class CadastroVoluntariaService {
     private final LocalidadeService localidades;
     private final ConsultaRegistroService consulta;
     private final TransactionTemplate tx;
-    private final ConfirmacaoEmailService confirmacao;
-    private final VerificacaoCaptcha captcha;
-    private final LimiteDeTaxa limite;
-    private final MulherMaisProperties props;
 
     public CadastroVoluntariaService(VoluntariaRepository voluntarias, RegistroProfissionalRepository registros,
                                      AuxilioRepository auxilios, VoluntariaVinculos vinculos,
                                      LocalidadeService localidades, ConsultaRegistroService consulta,
-                                     TransactionTemplate tx, ConfirmacaoEmailService confirmacao,
-                                     VerificacaoCaptcha captcha, LimiteDeTaxa limite, MulherMaisProperties props) {
+                                     TransactionTemplate tx) {
         this.voluntarias = voluntarias;
         this.registros = registros;
         this.auxilios = auxilios;
@@ -52,22 +42,9 @@ public class CadastroVoluntariaService {
         this.localidades = localidades;
         this.consulta = consulta;
         this.tx = tx;
-        this.confirmacao = confirmacao;
-        this.captcha = captcha;
-        this.limite = limite;
-        this.props = props;
     }
 
-    public CadastroVoluntariaResponse cadastrar(CadastroVoluntariaRequest req, String ip) {
-        // Proteção contra robôs: campo-armadilha, limite por IP e (se configurado) captcha.
-        if (req.website() != null && !req.website().isBlank()) {
-            throw new InvalidInputException("Não foi possível enviar o cadastro.");
-        }
-        limite.registrar("cadastro:" + (ip == null ? "?" : ip), props.getCadastro().getLimiteCadastrosPorHora(),
-                Duration.ofHours(1), "Muitos cadastros enviados deste endereço. Tente novamente mais tarde.");
-        captcha.verificar(req.captchaToken(), ip);
-        confirmacao.verificarEnvioDisponivel();
-
+    public CadastroVoluntariaResponse cadastrar(CadastroVoluntariaRequest req) {
         String nome = Textos.limparOuNulo(req.nome());
         String email = req.email().trim().toLowerCase(Locale.ROOT);
         Conselho conselho = req.area().getConselho();
@@ -101,7 +78,6 @@ public class CadastroVoluntariaService {
             v.setAceiteTermo(true);
             v.setDataAceiteTermo(LocalDateTime.now());
             v.setStatusAprovacao(StatusAprovacao.AGUARDANDO);
-            v.setCodigoTermo(IdentidadeService.novoCodigoTermo());
             voluntarias.saveAndFlush(v);
 
             RegistroProfissional r = new RegistroProfissional();
@@ -127,16 +103,8 @@ public class CadastroVoluntariaService {
             return v;
         });
 
-        // O e-mail sai depois do commit: se o SMTP falhar, o cadastro fica salvo e ela pede reenvio.
-        ConfirmacaoEmailService.EnvioCodigo envio = confirmacao.enviarCodigo(salva.getId());
-        String mensagem = envio.enviado()
-                ? "Cadastro recebido! Enviamos um código de 6 dígitos para " + email + ". Digite o código abaixo "
-                        + "para confirmar seu e-mail."
-                : "Cadastro recebido, mas não conseguimos enviar o código para " + email + " agora. Use \"Reenviar "
-                        + "código\" em alguns minutos.";
         return new CadastroVoluntariaResponse(salva.getId(), conferencia.status(), StatusAprovacao.AGUARDANDO,
-                mensagem + " " + mensagemRegistro(conferencia, conselho), email, envio.enviado(),
-                confirmacao.validadeEmMinutos(), envio.codigoTeste());
+                mensagem(conferencia, conselho));
     }
 
     static void aplicar(RegistroProfissional r, Conferencia c) {
@@ -157,11 +125,14 @@ public class CadastroVoluntariaService {
         return unicas;
     }
 
-    private static String mensagemRegistro(Conferencia c, Conselho conselho) {
+    private static String mensagem(Conferencia c, Conselho conselho) {
         if (c.status() == StatusValidacao.VALIDADO) {
-            return "Seu registro foi conferido na consulta oficial (" + conselho.getNomeConsulta() + ").";
+            return "Cadastro recebido! Seu registro foi conferido na consulta oficial ("
+                    + conselho.getNomeConsulta() + "). Assim que a equipe Mulher+ aprovar o cadastro, "
+                    + "você passa a aparecer no chatbot.";
         }
-        return "Não conseguimos conferir seu registro automaticamente, então a equipe Mulher+ vai conferir "
-                + "manualmente na consulta oficial (" + conselho.getNomeConsulta() + ").";
+        return "Cadastro recebido! Não conseguimos conferir seu registro automaticamente, então a equipe "
+                + "Mulher+ vai conferir manualmente na consulta oficial (" + conselho.getNomeConsulta()
+                + ") antes de aprovar. Você passa a aparecer no chatbot depois dessa conferência.";
     }
 }

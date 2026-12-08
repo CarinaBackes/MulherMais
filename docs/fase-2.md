@@ -18,59 +18,12 @@ apresentação curta (opcional) e o aceite do termo de voluntariado.
 
 Todo cadastro novo entra como `AGUARDANDO` aprovação.
 
-### Verificação da voluntária: pessoa real e dona do registro
-
-A conferência do registro diz se o número existe e está ativo, mas não prova que quem está se
-cadastrando é a dona dele: alguém poderia copiar o nome e o CRM de uma médica real e criar um
-e-mail falso. Por isso o cadastro passa por mais três barreiras:
-
-1. **Proteção contra robôs** (antes de salvar):
-   - campo-armadilha invisível (`website`), que pessoas não veem e robôs costumam preencher;
-   - limite de cadastros por endereço IP (`CADASTRO_LIMITE_POR_HORA`, 5 por hora);
-   - verificação "não sou um robô" do Cloudflare Turnstile, ligada quando `TURNSTILE_SITE_KEY` e
-     `TURNSTILE_SECRET` estão preenchidos. Ligada, ela também recusa o cadastro se a Cloudflare
-     não responder.
-2. **Confirmação do e-mail:** a API manda um código de 6 dígitos para o e-mail informado, e a
-   voluntária digita esse código no site.
-   - O código vale 30 minutos e aceita 5 tentativas erradas.
-   - Um código novo só sai depois de 1 minuto.
-   - O banco guarda só um HMAC do código, nunca o código em si.
-   - Sem SMTP configurado, o cadastro fica indisponível (503), porque nenhum cadastro poderia
-     ser confirmado.
-3. **Identidade pelo gov.br:** depois de confirmar o e-mail, a voluntária baixa o termo de
-   voluntariado em PDF, que traz um código único do cadastro (ex.: `MM-7K3P-Q9XA`). Ela assina o
-   termo no [assinador do gov.br](https://assinador.iti.br/), que exige conta prata ou ouro, ou
-   seja, identidade conferida pelo governo. Depois envia o PDF assinado. A API confere
-   automaticamente se:
-   - a assinatura digital é válida e cobre o documento inteiro, sem nada acrescentado depois;
-   - o certificado foi emitido pela autoridade certificadora do gov.br e estava válido na data;
-   - o PDF é o termo **deste** cadastro (tem o código único);
-   - o nome do certificado é o mesmo nome do cadastro. Se o termo foi assinado por outra pessoa,
-     é recusado com a explicação.
-
-   Quem usa o registro de outra pessoa não consegue passar daqui sem entrar na conta gov.br
-   dela. O termo também avisa que isso é crime (art. 307 do Código Penal).
-
-A voluntária pode parar no meio e voltar depois: em "Continuar meu cadastro", informa o e-mail e
-recebe um código novo.
-
-**Certificados aceitos.** Os certificados da autoridade certificadora do gov.br ficam em
-`backend/src/main/resources/assinatura/certificados/` (arquivos `.cer`, `.crt` ou `.pem`). Sem
-nenhum certificado ali, a API não aceita termos assinados. O painel e o formulário avisam isso.
-Dá para aceitar também certificados ICP-Brasil (e-CPF, certificado da OAB ou do CRM) apontando os
-arquivos em `mulhermais.assinatura.certificados-extras`.
-
 ### Conferência do registro profissional
 
 Ao receber o cadastro, a API tenta conferir o registro:
 
 - registro **ativo** e **nome igual** ao informado → `VALIDADO`;
 - qualquer outro caso (não encontrado, nome diferente, situação inativa, consulta fora do ar) → `PENDENTE`, para a equipe conferir.
-
-**CRM pelo webservice do CFM.** O CFM oferece um webservice de consulta de médicos para instituições
-conveniadas, com chave de acesso. Com `CFM_WS_CHAVE` preenchida, o CRM passa a ser conferido por
-ele automaticamente. URL, operação e nomes dos campos ficam em `mulhermais.validacao-cfm` e devem
-ser conferidos no manual que o CFM envia junto com a chave.
 
 As páginas públicas do CFP, do CFM e da OAB são feitas para pessoas (têm captcha) e não oferecem
 API aberta. Por isso a consulta automática é **configurável**: quando o projeto conseguir acesso a
@@ -97,16 +50,10 @@ Site: `/#equipe` (pede o token `ADMIN_TOKEN`) · API: `/api/v1/admin/voluntarias
 
 - lista os cadastros por status (aguardando, aprovadas, reprovadas);
 - mostra o registro, o resultado da consulta e o link da consulta oficial;
-- mostra se o e-mail foi confirmado e quem assinou o termo pelo gov.br (ou por que a última tentativa foi recusada);
-- avisa quando o nome no conselho é diferente do nome do certificado gov.br;
 - marca o registro como `VALIDADO` ou `INVALIDO`, ou consulta de novo;
-- aprova ou reprova o cadastro. O botão **Aprovar** só libera quando não há pendências, e a API
-  também recusa: precisa de e-mail confirmado, identidade confirmada pelo gov.br, registro
-  `VALIDADO` e, quando a consulta oficial trouxe o nome, o mesmo nome do certificado.
+- aprova ou reprova o cadastro.
 
-**Só aparecem no chatbot as voluntárias com e-mail e identidade confirmados, cadastro `APROVADO` e
-registro `VALIDADO`.** Na conferência manual, a equipe confere se o nome no site do conselho é
-exatamente o nome do certificado gov.br mostrado no painel.
+**Só aparecem no chatbot as voluntárias com cadastro `APROVADO` e registro `VALIDADO`.**
 
 ## 2. "Quero que uma voluntária entre em contato comigo"
 

@@ -157,20 +157,3 @@
   transform: translateX(-50%);
   box-shadow: var(--shadow-button);
 }
-
-.painel-card__alerta {
-  color: #9b1c1c;
-}
-
-.painel-card__pendencias {
-  padding: 0.75rem 1rem;
-  font-size: 0.92rem;
-  background: color-mix(in srgb, var(--color-pink) 14%, var(--color-white));
-  border: 1px solid color-mix(in srgb, var(--color-pink) 70%, var(--color-white));
-  border-radius: 10px;
-}
-
-.painel-card__pendencias ul {
-  margin: 0.35rem 0 0;
-  padding-left: 1.2rem;
-}

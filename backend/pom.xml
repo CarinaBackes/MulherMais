@@ -68,18 +68,6 @@
 			<version>${anthropic-java.version}</version>
 		</dependency>
 
-		<!-- Termo de voluntariado em PDF e conferência da assinatura digital (gov.br / ICP-Brasil) -->
-		<dependency>
-			<groupId>org.apache.pdfbox</groupId>
-			<artifactId>pdfbox</artifactId>
-			<version>3.0.8</version>
-		</dependency>
-		<dependency>
-			<groupId>org.bouncycastle</groupId>
-			<artifactId>bcpkix-jdk18on</artifactId>
-			<version>1.87</version>
-		</dependency>
-
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>

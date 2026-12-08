@@ -20,10 +20,6 @@ public class MulherMaisProperties {
     private Chatbot chatbot = new Chatbot();
     private Ia ia = new Ia();
     private Contato contato = new Contato();
-    private CadastroVoluntaria cadastro = new CadastroVoluntaria();
-    private Captcha captcha = new Captcha();
-    private ValidacaoCfm validacaoCfm = new ValidacaoCfm();
-    private Assinatura assinatura = new Assinatura();
     /** Consulta automática do registro profissional, por conselho (CRP, OAB, CRM). */
     private Map<Conselho, ConsultaConselho> validacao = new EnumMap<>(Conselho.class);
 
@@ -67,65 +63,6 @@ public class MulherMaisProperties {
         private int limitePorSessao = 3;
         /** Máximo de e-mails por endereço IP em uma hora. */
         private int limitePorHora = 10;
-    }
-
-    /** Regras do cadastro "Seja voluntária": confirmação do e-mail e limites contra abuso. */
-    @Data
-    public static class CadastroVoluntaria {
-        /** Segredo HMAC do código de confirmação do e-mail. Vazio = gerado ao iniciar. */
-        private String segredoCodigo = "";
-        /** Por quanto tempo o código enviado por e-mail vale. */
-        private Duration validadeCodigo = Duration.ofMinutes(30);
-        /** Tentativas erradas aceitas por código; depois é preciso pedir outro. */
-        private int maxTentativasCodigo = 5;
-        /** Intervalo mínimo entre dois envios de código para o mesmo cadastro. */
-        private Duration intervaloReenvio = Duration.ofSeconds(60);
-        /** Máximo de cadastros por endereço IP em uma hora. */
-        private int limiteCadastrosPorHora = 5;
-        /** Máximo de tentativas de confirmação e pedidos de reenvio por endereço IP em uma hora. */
-        private int limiteConfirmacoesPorHora = 30;
-        /** Validade da chave que libera o termo para a voluntária depois de confirmar o e-mail. */
-        private Duration validadeChaveAcesso = Duration.ofHours(2);
-    }
-
-    /**
-     * Conferência do termo de voluntariado assinado digitalmente. As autoridades certificadoras
-     * confiáveis (gov.br) vêm em src/main/resources/assinatura/raizes; outras (ex.: ICP-Brasil)
-     * podem ser acrescentadas aqui, como caminhos de arquivos .cer/.crt/.pem.
-     */
-    @Data
-    public static class Assinatura {
-        private List<String> certificadosExtras = new ArrayList<>();
-        /** Tamanho máximo do PDF assinado. */
-        private long tamanhoMaximoBytes = 10L * 1024 * 1024;
-    }
-
-    /** Cloudflare Turnstile (verificação "não sou um robô"). Sem segredo, fica desligado. */
-    @Data
-    public static class Captcha {
-        /** Chave pública mostrada no site. */
-        private String turnstileSiteKey = "";
-        /** Chave secreta usada pela API para conferir o token. */
-        private String turnstileSegredo = "";
-        private String urlVerificacao = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-        private Duration timeout = Duration.ofSeconds(10);
-    }
-
-    /**
-     * Webservice de consulta de médicos do CFM (SOAP, exige chave fornecida pelo CFM mediante
-     * convênio). Com a chave preenchida, o CRM é conferido por aqui. Confira os nomes da operação
-     * e dos campos no manual que o CFM envia junto com a chave.
-     */
-    @Data
-    public static class ValidacaoCfm {
-        private String chave = "";
-        private String url = "https://ws.cfm.org.br:8080/WebServiceConsultaMedicos/ServicoConsultaMedicos";
-        private String namespace = "http://servico.cfm.org.br/";
-        private String operacao = "Consultar";
-        private String campoNome = "nome";
-        private String campoSituacao = "situacao";
-        private List<String> situacoesAtivas = new ArrayList<>(List.of("REGULAR", "ATIVO", "ATIVA"));
-        private Duration timeout = Duration.ofSeconds(10);
     }
 
     /**

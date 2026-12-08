@@ -42,11 +42,5 @@ public record CadastroVoluntariaRequest(
         String descricao,
         @Schema(description = "Aceite do termo de voluntariado")
         @AssertTrue(message = "É preciso aceitar o termo de voluntariado.")
-        boolean aceiteTermo,
-        @Schema(description = "Campo invisível no site (armadilha para robôs): deve vir vazio", nullable = true)
-        @Size(max = 200)
-        String website,
-        @Schema(description = "Token do Cloudflare Turnstile, quando a verificação está ligada", nullable = true)
-        @Size(max = 4096)
-        String captchaToken) {
+        boolean aceiteTermo) {
 }

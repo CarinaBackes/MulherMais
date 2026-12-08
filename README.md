@@ -1,8 +1,7 @@
 # Mulher+
 
 Plataforma que acolhe mulheres em situação de violência e as conecta a informação e a
-profissionais voluntárias (psicólogas, advogadas e médicas) com registro profissional conferido,
-e-mail confirmado e identidade confirmada pela assinatura gov.br.
+profissionais voluntárias (psicólogas, advogadas e médicas) com registro profissional conferido.
 
 ## Como iniciar (jeito rápido)
 
@@ -26,7 +25,7 @@ alguns minutos** (precisa de internet para baixar as dependências); depois é r
 | `http://localhost:5173/#equipe` | Painel da equipe (token: `dev`) |
 
 Esse é o **modo local de demonstração**: banco em memória com voluntárias fictícias (os dados
-somem ao fechar), e-mails apenas simulados (o código de confirmação aparece na própria tela). Nada é gravado no banco real. Para parar, feche as
+somem ao fechar), e-mails apenas simulados. Nada é gravado no banco real. Para parar, feche as
 janelas "Mulher+ API" e "Mulher+ Site" (no Linux/macOS, `Ctrl+C`).
 
 ## Estrutura do repositório
@@ -106,14 +105,7 @@ Copie [`.env.example`](.env.example) e preencha:
 | `CORS_ORIGINS` | Endereço do site que pode chamar a API. |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `MAIL_FROM` | Envio dos pedidos de contato por e-mail (SMTP). Sem SMTP, o pedido de contato responde que o serviço está indisponível. |
 | `CONTATO_SEGREDO` | Assina a prévia do e-mail para garantir que o texto enviado é o que a usuária leu. |
-| `CADASTRO_SEGREDO` | Protege o código de confirmação do e-mail e a chave de acesso ao termo. |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | Opcional. Liga o "não sou um robô" (Cloudflare Turnstile) no cadastro. |
-| `CFM_WS_CHAVE` | Opcional. Chave do webservice do CFM: confere o CRM automaticamente. |
 | `ANTHROPIC_API_KEY` | Opcional. Com a chave, a IA redige o e-mail; sem ela, usa um texto padrão. |
-
-O cadastro de voluntárias exige SMTP (o código de confirmação vai por e-mail) e os certificados da
-autoridade certificadora do gov.br em `backend/src/main/resources/assinatura/certificados/` para
-conferir o termo assinado (veja [docs/fase-2.md](docs/fase-2.md#verificação-da-voluntária-pessoa-real-e-dona-do-registro)).
 
 A conferência automática do registro profissional precisa de acesso a um serviço de consulta
 (veja [docs/fase-2.md](docs/fase-2.md#conferência-do-registro-profissional)). Sem isso, cada

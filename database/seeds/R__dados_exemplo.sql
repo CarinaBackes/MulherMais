@@ -25,11 +25,9 @@ WHERE NOT EXISTS (
 
 -- Voluntárias -------------------------------------------------------------
 INSERT INTO tb_voluntarios (nm_voluntario, ds_voluntario, email, telefone,
-                            fl_aceite_termo, dt_aceite_termo, st_aprovacao, dt_aprovacao,
-                            fl_email_confirmado, dt_email_confirmado)
+                            fl_aceite_termo, dt_aceite_termo, st_aprovacao, dt_aprovacao)
 SELECT V.nm, V.ds, V.email, V.tel, TRUE, CURRENT_TIMESTAMP, V.st,
-       CASE WHEN V.st = 'APROVADO' THEN CURRENT_TIMESTAMP END,
-       TRUE, CURRENT_TIMESTAMP
+       CASE WHEN V.st = 'APROVADO' THEN CURRENT_TIMESTAMP END
 FROM (VALUES
     ('Dra. Ana Souza (exemplo)', 'Psicóloga voluntária, atendimento por vídeo.', 'ana.souza@voluntarias.example', '(11) 90000-0001', 'APROVADO'),
     ('Dra. Helena Costa (exemplo)', 'Advogada, orientação jurídica gratuita por vídeo e telefone.', 'helena.costa@voluntarias.example', '(11) 90000-0002', 'APROVADO'),
@@ -41,17 +39,6 @@ FROM (VALUES
     ('Dra. Lúcia Teixeira (exemplo)', 'Cadastro aguardando conferência da equipe.', 'lucia.teixeira@voluntarias.example', '(11) 90000-0008', 'AGUARDANDO')
 ) AS V(nm, ds, email, tel, st)
 WHERE NOT EXISTS (SELECT 1 FROM tb_voluntarios X WHERE X.email = V.email);
-
--- As voluntárias de exemplo já vêm com e-mail e identidade confirmados (vale também
--- para bancos de desenvolvimento criados antes da V4).
-UPDATE tb_voluntarios
-SET fl_email_confirmado = TRUE,
-    dt_email_confirmado = COALESCE(dt_email_confirmado, CURRENT_TIMESTAMP),
-    fl_identidade_confirmada = TRUE,
-    dt_identidade_confirmada = CURRENT_TIMESTAMP,
-    nm_assinante = TRIM(REPLACE(REPLACE(nm_voluntario, 'Dra. ', ''), '(exemplo)', '')),
-    ds_resultado_assinatura = 'Assinatura fictícia (dados de exemplo).'
-WHERE email LIKE '%@voluntarias.example' AND fl_identidade_confirmada = FALSE;
 
 -- Registro profissional de cada voluntária ---------------------------------
 INSERT INTO tb_registros_profissionais (id_voluntario, nm__registro_profissional, num__registro_profissional, id_estado,
