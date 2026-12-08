@@ -10,14 +10,19 @@ import java.util.Optional;
 
 public interface VoluntariaRepository extends JpaRepository<Voluntaria, Integer> {
 
-    /** Condição de visibilidade no chatbot: aprovada pela equipe e com registro VALIDADO. */
+    /**
+     * Condição de visibilidade no chatbot: e-mail e identidade confirmados, aprovada pela equipe
+     * e com registro VALIDADO.
+     */
     String VISIVEL = """
-            v.st_aprovacao = 'APROVADO'
+            v.st_aprovacao = 'APROVADO' AND v.fl_email_confirmado = TRUE AND v.fl_identidade_confirmada = TRUE
             AND EXISTS (SELECT 1 FROM tb_registros_profissionais r
                         WHERE r.id_voluntario = v.id_voluntario AND r.st_validacao = 'VALIDADO')
             """;
 
     boolean existsByEmailIgnoreCase(String email);
+
+    Optional<Voluntaria> findByEmailIgnoreCase(String email);
 
     @EntityGraph(attributePaths = {"registros", "registros.estado"})
     List<Voluntaria> findByStatusAprovacaoOrderByDataCadastroAsc(StatusAprovacao status);

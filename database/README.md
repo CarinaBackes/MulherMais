@@ -5,7 +5,7 @@ PostgreSQL. As tabelas são criadas e atualizadas pela própria API com o
 
 | Pasta / arquivo | O que é |
 |---|---|
-| `migrations/` | Migrações versionadas (`V1__...`, `V2__...`). **Nunca altere uma migração já aplicada**: crie a próxima (`V4__...`). |
+| `migrations/` | Migrações versionadas (`V1__...`, `V2__...`). **Nunca altere uma migração já aplicada**: crie a próxima (`V5__...`). |
 | `seeds/` | Dados de exemplo fictícios. Só entram no perfil `dev` da API. |
 | `consultas.sql` | Consultas úteis para a equipe (voluntárias visíveis, fila de aprovação, pedidos de contato). |
 
@@ -16,6 +16,7 @@ PostgreSQL. As tabelas são criadas e atualizadas pela própria API com o
 | `V1__estrutura_inicial` | Estrutura original: estados, cidades, tipos de auxílio, voluntárias, modalidades online/presencial e `tb_registros_profissionais`. |
 | `V2__fase2_voluntarias` | Fase 2: área médica; dados do formulário "Seja voluntária" (telefone, aceite do termo, aprovação da equipe); `tb_registros_profissionais` ganha chave primária e o status da conferência (as colunas originais da equipe continuam com o mesmo nome); `tb_solicitacao_contato` (registro dos pedidos de contato, **sem** o texto). |
 | `V3__chatbot` | Perguntas e opções do chatbot (antes ficavam em `data.sql`) e as sessões de conversa. |
+| `V4__verificacao_voluntaria` | Verificação da voluntária. `tb_voluntarios` ganha colunas para a confirmação do e-mail por código (`fl_email_confirmado`, HMAC do código, tentativas) e para a identidade pelo termo assinado no gov.br (`ds_codigo_termo`, `fl_identidade_confirmada`, `nm_assinante`, `ds_emissor_assinatura`, `ds_resultado_assinatura`). Só acrescenta colunas. |
 
 ### Regra de visibilidade
 

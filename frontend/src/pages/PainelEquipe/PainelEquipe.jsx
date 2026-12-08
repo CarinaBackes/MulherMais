@@ -50,7 +50,7 @@ function descreverResultado(voluntaria) {
   const situacao = ROTULO_APROVACAO[voluntaria.statusAprovacao] ?? voluntaria.statusAprovacao
   return voluntaria.visivelNoChatbot
     ? `${voluntaria.nome}: ${situacao.toLowerCase()}. Já aparece no chatbot.`
-    : `${voluntaria.nome}: ${situacao.toLowerCase()}. Ainda não aparece no chatbot (precisa de registro validado e cadastro aprovado).`
+    : `${voluntaria.nome}: ${situacao.toLowerCase()}. Ainda não aparece no chatbot (precisa de e-mail e identidade confirmados, registro validado e cadastro aprovado).`
 }
 
 function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
@@ -69,6 +69,16 @@ function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
         <div className="painel-card__selos">
           <span className={`painel-selo painel-selo--${voluntaria.statusAprovacao.toLowerCase()}`}>
             {ROTULO_APROVACAO[voluntaria.statusAprovacao]}
+          </span>
+          <span
+            className={`painel-selo painel-selo--${voluntaria.emailConfirmado ? 'validado' : 'pendente'}`}
+          >
+            {voluntaria.emailConfirmado ? 'E-mail confirmado' : 'E-mail não confirmado'}
+          </span>
+          <span
+            className={`painel-selo painel-selo--${voluntaria.identidadeConfirmada ? 'validado' : 'pendente'}`}
+          >
+            {voluntaria.identidadeConfirmada ? 'Identidade gov.br' : 'Sem assinatura gov.br'}
           </span>
           {voluntaria.visivelNoChatbot && (
             <span className="painel-selo painel-selo--visivel">Aparece no chatbot</span>
@@ -93,6 +103,20 @@ function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
             <dd>{voluntaria.descricao}</dd>
           </>
         )}
+        <dt>Assinatura</dt>
+        <dd>
+          {voluntaria.nomeAssinante ? (
+            <>
+              Termo assinado por <strong>{voluntaria.nomeAssinante}</strong>
+              {voluntaria.emissorAssinatura ? ` (certificado: ${voluntaria.emissorAssinatura})` : ''}
+            </>
+          ) : (
+            'Termo ainda não assinado.'
+          )}
+          {voluntaria.resultadoAssinatura && !voluntaria.identidadeConfirmada && (
+            <span className="painel-card__alerta"> Última tentativa: {voluntaria.resultadoAssinatura}</span>
+          )}
+        </dd>
       </dl>
 
       {voluntaria.registros.map((registro) => (
@@ -110,6 +134,17 @@ function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
             <p className="painel-registro__texto">
               Nome na consulta: {registro.nomeConsulta}
               {registro.situacaoConsulta ? ` (${registro.situacaoConsulta})` : ''}
+            </p>
+          )}
+          {registro.nomeConfereComAssinatura === false && (
+            <p className="painel-registro__texto painel-card__alerta">
+              Atenção: o nome no conselho é diferente do nome de quem assinou o termo pelo gov.br.
+            </p>
+          )}
+          {voluntaria.nomeAssinante && !registro.nomeConsulta && registro.statusValidacao !== 'VALIDADO' && (
+            <p className="painel-registro__texto">
+              Na conferência manual, confira se o nome no conselho é exatamente{' '}
+              <strong>{voluntaria.nomeAssinante}</strong> (nome do certificado gov.br).
             </p>
           )}
           <p className="painel-registro__texto">
@@ -163,12 +198,24 @@ function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
         </button>
       </div>
 
+      {voluntaria.pendenciasAprovacao?.length > 0 && voluntaria.statusAprovacao !== 'APROVADO' && (
+        <div className="painel-card__pendencias">
+          <strong>Para aprovar, falta:</strong>
+          <ul>
+            {voluntaria.pendenciasAprovacao.map((pendencia) => (
+              <li key={pendencia}>{pendencia}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="painel-card__acoes">
         <span className="painel-card__grupo">Cadastro:</span>
         <button
           type="button"
           className="form-button"
-          disabled={ocupado || voluntaria.statusAprovacao === 'APROVADO'}
+          title={voluntaria.podeAprovar ? undefined : 'Resolva as pendências antes de aprovar'}
+          disabled={ocupado || voluntaria.statusAprovacao === 'APROVADO' || !voluntaria.podeAprovar}
           onClick={() => onAcao((t) => decidirCadastro(t, voluntaria.id, 'APROVADO', observacao))}
         >
           Aprovar
@@ -303,9 +350,10 @@ export default function PainelEquipe() {
           </button>
         </div>
         <p className="painel__lead">
-          Só aparecem no chatbot as voluntárias com registro <strong>validado</strong> e cadastro{' '}
-          <strong>aprovado</strong>. Quando a consulta automática não estiver configurada, confira o
-          registro no link da consulta oficial e marque o resultado aqui.
+          Só aparecem no chatbot as voluntárias com <strong>e-mail confirmado</strong>, termo{' '}
+          <strong>assinado pelo gov.br</strong> (identidade), registro <strong>validado</strong> e
+          cadastro <strong>aprovado</strong>. Quando a consulta automática não estiver configurada,
+          confira o registro no link da consulta oficial e marque o resultado aqui.
         </p>
 
         <div className="form-choices" role="radiogroup" aria-label="Filtrar cadastros">

@@ -29,6 +29,12 @@ public final class ConferenciaNome {
         return b.containsAll(a);
     }
 
+    /** Nomes completos iguais (sem diferenciar acentos, maiúsculas, partículas e títulos). */
+    public static boolean mesmoNome(String a, String b) {
+        List<String> pa = partes(a);
+        return pa.size() >= 2 && pa.equals(partes(b));
+    }
+
     private static List<String> partes(String nome) {
         String n = Textos.normalizar(nome).replaceAll("[^a-z\\s]", " ");
         return Arrays.stream(n.split("\\s+"))

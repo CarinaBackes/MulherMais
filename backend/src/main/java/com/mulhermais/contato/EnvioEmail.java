@@ -27,10 +27,15 @@ public class EnvioEmail {
         this.props = props;
     }
 
+    /** Há SMTP configurado ou o envio simulado (desenvolvimento) está ligado. */
+    public boolean isDisponivel() {
+        boolean smtp = mailSender.getIfAvailable() != null && !props.getContato().getRemetente().isBlank();
+        return smtp || props.getContato().isSimularEnvio();
+    }
+
     /** Confere a configuração antes de gerar o rascunho, para não pedir confirmação em vão. */
     public void verificarDisponivel() {
-        boolean smtp = mailSender.getIfAvailable() != null && !props.getContato().getRemetente().isBlank();
-        if (!smtp && !props.getContato().isSimularEnvio()) {
+        if (!isDisponivel()) {
             throw new ServiceUnavailableException(
                     "O envio de e-mails ainda não está configurado. Use os contatos da voluntária mostrados acima.");
         }
@@ -46,7 +51,7 @@ public class EnvioEmail {
         if (sender == null || remetente.isBlank()) {
             verificarDisponivel();
             // Só metadados no log: o texto do e-mail não é registrado.
-            log.info("Envio SIMULADO de e-mail a uma voluntária (SMTP não configurado).");
+            log.info("Envio SIMULADO de e-mail (SMTP não configurado).");
             return StatusEnvio.SIMULADO;
         }
         SimpleMailMessage msg = new SimpleMailMessage();

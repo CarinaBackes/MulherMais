@@ -1,6 +1,6 @@
 # Diagrama do banco do Mulher+
 
-Como fica o banco depois das migrações V1, V2 e V3. As tabelas da fase 1 mantêm os nomes de
+Como fica o banco depois das migrações V1 a V4. As tabelas da fase 1 mantêm os nomes de
 tabela e de coluna originais; a fase 2 só acrescenta colunas, restrições e tabelas novas.
 
 ## Tabelas das voluntárias (fases 1 e 2)
@@ -35,6 +35,17 @@ erDiagram
         varchar st_aprovacao "fase 2: AGUARDANDO, APROVADO, REPROVADO"
         timestamp dt_aprovacao "fase 2"
         varchar ds_observacao_equipe "fase 2"
+        boolean fl_email_confirmado "V4: código por e-mail"
+        timestamp dt_email_confirmado "V4"
+        varchar ds_codigo_confirmacao "V4: HMAC do código"
+        timestamp dt_codigo_enviado "V4"
+        int nr_tentativas_codigo "V4"
+        varchar ds_codigo_termo "V4: código impresso no termo"
+        boolean fl_identidade_confirmada "V4: termo assinado no gov.br"
+        timestamp dt_identidade_confirmada "V4"
+        varchar nm_assinante "V4: nome do certificado"
+        varchar ds_emissor_assinatura "V4"
+        varchar ds_resultado_assinatura "V4"
     }
     tb_auxilio_voluntario {
         int id_auxilio PK, FK

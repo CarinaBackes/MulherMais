@@ -1,7 +1,9 @@
 import { useEffect, useId, useState } from 'react'
+import Turnstile from '../../components/Turnstile/Turnstile'
 import { AREAS, ESTADOS } from '../../data/estados'
 import ApiError from '../../services/apiError'
-import { cadastrarVoluntaria, listarCidades } from '../../services/voluntariasApi'
+import { cadastrarVoluntaria, configCadastro, listarCidades } from '../../services/voluntariasApi'
+import { AssinarTermo, Concluido, ConfirmarEmail, Etapas } from './VerificacaoVoluntaria'
 import './CadastroVoluntaria.css'
 
 const MAX_CIDADES = 20
@@ -25,6 +27,7 @@ const VAZIO = {
   cidades: [{ uf: '', cidade: '' }],
   descricao: '',
   aceiteTermo: false,
+  website: '',
 }
 
 /** Sugestões de cidades já cadastradas no estado (a pessoa pode digitar outra). */
@@ -104,37 +107,36 @@ function CidadeAtendida({ indice, valor, onChange, onRemove, podeRemover }) {
   )
 }
 
-function Resultado({ resposta, onNovo }) {
-  const validado = resposta.statusValidacao === 'VALIDADO'
-
-  return (
-    <div className="cadastro__resultado" role="status">
-      <h2 className="cadastro__resultado-titulo">Obrigada por se cadastrar!</h2>
-      <p className="form-success">{resposta.mensagem}</p>
-      <ul className="cadastro__passos">
-        <li className={validado ? 'is-done' : ''}>
-          Conferência do registro profissional: {validado ? 'conferido' : 'em conferência pela equipe'}
-        </li>
-        <li>Aprovação do cadastro pela equipe Mulher+: aguardando</li>
-        <li>Depois disso, você aparece para as usuárias no chatbot.</li>
-      </ul>
-      <div className="form-actions">
-        <a className="form-button" href="#inicio">
-          Voltar ao início
-        </a>
-        <button type="button" className="form-button form-button--secondary" onClick={onNovo}>
-          Fazer outro cadastro
-        </button>
-      </div>
-    </div>
-  )
-}
-
 export default function CadastroVoluntaria() {
   const [dados, setDados] = useState(VAZIO)
   const [erro, setErro] = useState(null)
   const [enviando, setEnviando] = useState(false)
-  const [resposta, setResposta] = useState(null)
+  // formulario -> email -> assinatura -> concluido ("continuar" = voltar depois para confirmar)
+  const [etapa, setEtapa] = useState('formulario')
+  const [verificacao, setVerificacao] = useState({})
+  const [config, setConfig] = useState({ captchaSiteKey: '', assinaturaConfigurada: true })
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [captchaVersao, setCaptchaVersao] = useState(0)
+
+  useEffect(() => {
+    configCadastro()
+      .then(setConfig)
+      .catch(() => {})
+  }, [])
+
+  const irPara = (proxima, extra = {}) => {
+    setVerificacao((atual) => ({ ...atual, ...extra }))
+    setEtapa(proxima)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const recomecar = () => {
+    setDados(VAZIO)
+    setVerificacao({})
+    setCaptchaToken('')
+    setCaptchaVersao((v) => v + 1)
+    irPara('formulario')
+  }
 
   const area = AREAS.find((item) => item.valor === dados.area)
   const set = (campo) => (event) => {
@@ -173,6 +175,7 @@ export default function CadastroVoluntaria() {
       }
     }
     if (!dados.aceiteTermo) return 'É preciso aceitar o termo de voluntariado.'
+    if (config.captchaSiteKey && !captchaToken) return 'Confirme que você não é um robô.'
     return null
   }
 
@@ -206,15 +209,25 @@ export default function CadastroVoluntaria() {
         cidades,
         descricao: dados.descricao.trim() || null,
         aceiteTermo: dados.aceiteTermo,
+        website: dados.website || null,
+        captchaToken: captchaToken || null,
       })
-      setResposta(resultado)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      irPara('email', {
+        email: resultado.email,
+        mensagem: resultado.mensagem,
+        codigoTeste: resultado.codigoTeste,
+        statusValidacao: resultado.statusValidacao,
+        emailEditavel: false,
+      })
     } catch (error) {
       setErro(
         error instanceof ApiError && error.status !== 0
           ? error.message
           : 'Não foi possível enviar o cadastro agora. Tente novamente mais tarde.',
       )
+      // O token do captcha só vale uma vez.
+      setCaptchaToken('')
+      setCaptchaVersao((v) => v + 1)
     } finally {
       setEnviando(false)
     }
@@ -229,20 +242,72 @@ export default function CadastroVoluntaria() {
             Psicólogas, advogadas e médicas podem oferecer atendimento gratuito a mulheres que
             procuram o Mulher+. Para a segurança de quem pede ajuda, conferimos o registro
             profissional de cada voluntária nas consultas oficiais dos conselhos antes de ela
-            aparecer no chatbot.
+            aparecer no chatbot. Também confirmamos seu e-mail e sua identidade pelo gov.br.
           </p>
         </header>
 
-        {resposta ? (
-          <Resultado
-            resposta={resposta}
-            onNovo={() => {
-              setResposta(null)
-              setDados(VAZIO)
-            }}
+        <Etapas atual={etapa} />
+
+        {etapa === 'email' && (
+          <ConfirmarEmail
+            key={verificacao.emailEditavel ? 'continuar' : verificacao.email}
+            emailInicial={verificacao.email}
+            mensagem={verificacao.mensagem}
+            codigoTeste={verificacao.codigoTeste}
+            emailEditavel={verificacao.emailEditavel}
+            onConfirmado={(resposta) =>
+              resposta.identidadeConfirmada
+                ? irPara('concluido', { email: resposta.email, chave: resposta.chaveAcesso })
+                : irPara('assinatura', { email: resposta.email, chave: resposta.chaveAcesso })
+            }
           />
-        ) : (
+        )}
+
+        {etapa === 'assinatura' && (
+          <AssinarTermo
+            chave={verificacao.chave}
+            assinaturaConfigurada={config.assinaturaConfigurada}
+            onConcluido={(resposta) => irPara('concluido', { nomeAssinante: resposta.nomeAssinante })}
+          />
+        )}
+
+        {etapa === 'concluido' && (
+          <Concluido
+            nomeAssinante={verificacao.nomeAssinante}
+            statusValidacao={verificacao.statusValidacao}
+            onNovo={recomecar}
+          />
+        )}
+
+        {etapa === 'formulario' && (
+          <p className="cadastro__continuar">
+            Já se cadastrou e não terminou a confirmação?{' '}
+            <button
+              type="button"
+              className="form-link-button"
+              onClick={() => irPara('email', { emailEditavel: true, email: '', mensagem: null, codigoTeste: null })}
+            >
+              Continuar meu cadastro
+            </button>
+          </p>
+        )}
+
+        {etapa === 'formulario' && (
           <form className="form cadastro__form" onSubmit={enviar}>
+            {/* Armadilha para robôs: invisível para pessoas, robôs costumam preencher. */}
+            <div className="cadastro__armadilha" aria-hidden="true">
+              <label htmlFor="cad-website">Não preencha este campo</label>
+              <input
+                id="cad-website"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={dados.website}
+                onChange={set('website')}
+              />
+            </div>
+
             <fieldset className="form-fieldset">
               <legend className="form-legend">Seus dados</legend>
               <div className="form-field">
@@ -438,8 +503,8 @@ export default function CadastroVoluntaria() {
                 <p>Ao me cadastrar como voluntária do Mulher+, declaro que:</p>
                 <ul>
                   <li>
-                    as informações deste formulário são verdadeiras e meu registro profissional está
-                    ativo;
+                    as informações deste formulário são verdadeiras, sou a titular do registro
+                    profissional informado e ele está ativo;
                   </li>
                   <li>
                     autorizo o Mulher+ a conferir meu registro nas consultas públicas do meu conselho
@@ -449,6 +514,10 @@ export default function CadastroVoluntaria() {
                     vou atender de forma gratuita, ética e sigilosa, usando apenas o contato que a
                     usuária informar;
                   </li>
+                  <li>
+                    estou ciente de que usar o registro profissional de outra pessoa é crime (falsa
+                    identidade, art. 307 do Código Penal);
+                  </li>
                   <li>posso pedir para sair da rede a qualquer momento.</li>
                 </ul>
               </div>
@@ -456,7 +525,16 @@ export default function CadastroVoluntaria() {
                 <input type="checkbox" checked={dados.aceiteTermo} onChange={set('aceiteTermo')} />
                 <span>Li e aceito o termo de voluntariado.</span>
               </label>
+              <span className="form-hint">
+                Depois de enviar, você confirma o e-mail com um código e assina este termo pelo gov.br.
+              </span>
             </fieldset>
+
+            <Turnstile
+              siteKey={config.captchaSiteKey}
+              onToken={setCaptchaToken}
+              versao={captchaVersao}
+            />
 
             {erro && (
               <p className="form-error" role="alert">

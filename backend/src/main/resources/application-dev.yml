@@ -10,6 +10,10 @@ mulhermais:
     token: ${ADMIN_TOKEN:dev}
   contato:
     simular-envio: true
+  # Em desenvolvimento, mais cadastros por hora para não travar testes e demonstrações.
+  cadastro:
+    limite-cadastros-por-hora: 100
+    limite-confirmacoes-por-hora: 300
 
 springdoc:
   api-docs:

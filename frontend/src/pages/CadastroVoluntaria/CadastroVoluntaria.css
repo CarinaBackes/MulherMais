@@ -106,3 +106,93 @@
 .cadastro .form-button {
   text-decoration: none;
 }
+
+.cadastro__etapas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+
+.cadastro__etapas li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cadastro__etapa-numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--color-lavender);
+  border-radius: 50%;
+}
+
+.cadastro__etapas .is-current {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.cadastro__etapas .is-current .cadastro__etapa-numero {
+  color: var(--color-white);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.cadastro__etapas .is-done .cadastro__etapa-numero {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-lavender) 35%, var(--color-white));
+}
+
+.cadastro__continuar {
+  margin: -0.75rem 0 0;
+  font-size: 0.95rem;
+}
+
+.cadastro__linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cadastro__linha .form-input {
+  flex: 1 1 16rem;
+}
+
+.cadastro__codigo {
+  max-width: 11rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+
+.cadastro__teste {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.92rem;
+  background: color-mix(in srgb, var(--color-pink) 18%, var(--color-white));
+  border: 1px dashed var(--color-pink);
+  border-radius: 10px;
+}
+
+.cadastro__instrucoes {
+  margin: 0;
+  padding-left: 1.3rem;
+  line-height: 1.7;
+}
+
+/* Campo-armadilha para robôs: fora da tela e fora da navegação por teclado. */
+.cadastro__armadilha {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

@@ -20,4 +20,11 @@ class ConferenciaNomeTest {
         assertThat(ConferenciaNome.confere("Ana", "Ana Souza")).isFalse();
         assertThat(ConferenciaNome.confere("Ana Souza", null)).isFalse();
     }
+
+    @Test
+    void mesmoNomeExigeNomeCompletoIgual() {
+        org.assertj.core.api.Assertions.assertThat(ConferenciaNome.mesmoNome("Ana Clara de Souza", "ANA CLARA SOUZA")).isTrue();
+        org.assertj.core.api.Assertions.assertThat(ConferenciaNome.mesmoNome("Ana Souza", "Ana Clara de Souza")).isFalse();
+        org.assertj.core.api.Assertions.assertThat(ConferenciaNome.mesmoNome("Ana Souza Pereira", "Ana Souza")).isFalse();
+    }
 }
