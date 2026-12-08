@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-75 0 390 390">
+  <title>Mulher+</title>
+  <style>@media (prefers-color-scheme: dark) { g { fill: #a68fd1; } }</style>
+  <g fill="#4d1ea3">
+    <path fill-rule="evenodd" d="M120 6a115 115 0 1 1 0 230a115 115 0 1 1 0-230zm0 45a70 70 0 1 0 0 140a70 70 0 1 0 0-140z"/>
+    <rect x="97" y="225" width="46" height="160"/>
+    <rect x="54.5" y="293" width="131" height="46"/>
+  </g>
+</svg>
