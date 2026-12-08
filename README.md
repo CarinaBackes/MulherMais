@@ -95,8 +95,9 @@ cd frontend && npm run build
 
 ## Produção
 
-A API roda **sem perfil** (`java -jar backend.jar`) e lê a configuração de variáveis de ambiente.
-Copie [`.env.example`](.env.example) e preencha:
+A API roda **sem perfil** (`java -jar backend.jar`) e lê a configuração do arquivo `.env`
+(na pasta onde foi iniciada ou na de cima) ou de variáveis de ambiente, que têm prioridade.
+O modo de teste (`iniciar.bat`, perfil `dev`) nunca lê o `.env`. Copie [`.env.example`](.env.example) para `.env` e preencha:
 
 | Variável | Para quê |
 |---|---|
