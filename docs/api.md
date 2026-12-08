@@ -42,7 +42,6 @@ para mostrar na tela.
 | 404 | Sessão inexistente ou expirada (6 h), voluntária fora da lista desta conversa. |
 | 409 | E-mail ou registro profissional já cadastrado. |
 | 429 | Limite de pedidos de contato (3 por conversa, 10 por hora por IP). |
-| 503 | Envio de e-mail não configurado (SMTP). |
 
 ## Exemplo: chatbot (jurídico, presencial)
 
@@ -112,9 +111,10 @@ POST /api/v1/contato/rascunho
 200 {
   "voluntariaId": 4,
   "nomeVoluntaria": "Dra. Paula Ribeiro (exemplo)",
+  "emailVoluntaria": "paula.ribeiro@voluntarias.example",
   "contato": "contato.seguro@exemplo.example",
   "assunto": "Mulher+: pedido de contato (auxílio jurídico)",
-  "corpo": "Olá, Dra. Paula Ribeiro (exemplo)!\n\nUma usuária do chatbot do Mulher+ pediu que você entre em contato com ela para auxílio jurídico.\n\nContato seguro informado por ela: contato.seguro@exemplo.example\n\nNas palavras dela, o que ela precisa: \"Preciso de orientação sobre medida protetiva.\"\n\nPor segurança, use somente esse contato e seja discreta: ela pode estar em situação de risco.\n\nObrigada pelo seu trabalho voluntário!\nEquipe Mulher+\n\n—\nMensagem enviada pelo Mulher+ a pedido da usuária, que leu e confirmou este texto. O Mulher+ não guarda o conteúdo desta mensagem.",
+  "corpo": "Olá, Dra. Paula Ribeiro (exemplo)!\n\nUma usuária do chatbot do Mulher+ pediu que você entre em contato com ela para auxílio jurídico.\n\nContato seguro informado por ela: contato.seguro@exemplo.example\n\nNas palavras dela, o que ela precisa: \"Preciso de orientação sobre medida protetiva.\"\n\nPor segurança, use somente esse contato e seja discreta: ela pode estar em situação de risco.\n\nObrigada pelo seu trabalho voluntário!\nEquipe Mulher+\n\n—\nMensagem preparada pelo Mulher+ e enviada pela própria usuária, do e-mail dela. O Mulher+ não guarda o conteúdo desta mensagem.",
   "redigidoPorIa": false,
   "expiraEm": "2026-12-05T16:29:47.965737200Z",
   "token": "1796488187.ntjEaDg3ORfuvP-3k0NtmiMAvJRDTvARa_AGTLVNS1k"
@@ -123,14 +123,21 @@ POST /api/v1/contato/rascunho
 POST /api/v1/contato/envio
 { "sessionId": "a14535db-…", "voluntariaId": 4, "contato": "…", "assunto": "…", "corpo": "…",
   "redigidoPorIa": false, "token": "1796488187.ntjE…" }
-200 { "status": "SIMULADO", "mensagem": "Modo de teste: o envio foi simulado e nenhum e-mail saiu do servidor." }
+200 {
+  "status": "ABERTO_NO_EMAIL",
+  "mensagem": "Assim que você enviar pelo seu e-mail, Dra. Paula Ribeiro (exemplo) recebe a mensagem e vai falar com você pelo contato que você informou.",
+  "para": "paula.ribeiro@voluntarias.example",
+  "assunto": "Mulher+: pedido de contato (auxílio jurídico)",
+  "corpo": "Olá, Dra. Paula Ribeiro (exemplo)! …"
+}
 
 POST /api/v1/contato/envio   (mesmo pedido, com o corpo alterado)
 400 { "status": 400, "error": "Bad Request",
       "message": "Esta mensagem expirou ou foi alterada. Gere a mensagem de novo para enviar." }
 ```
 
-Em produção, com SMTP configurado, o `status` é `ENVIADO` (ou `FALHOU`, se o provedor recusar).
+O servidor não envia e-mails. Com a resposta do `/envio`, o site mostra os botões "Abrir no Gmail",
+"Abrir no Outlook" e "Outro app de e-mail", já preenchidos, e a usuária envia da própria conta.
 
 ## Exemplo: cadastro de voluntária
 

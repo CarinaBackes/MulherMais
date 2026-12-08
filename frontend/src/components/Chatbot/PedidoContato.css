@@ -48,3 +48,13 @@
     margin-left: 0;
   }
 }
+
+.pedido-contato__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pedido-contato a.form-button {
+  text-decoration: none;
+}

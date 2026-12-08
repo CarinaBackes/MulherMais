@@ -19,14 +19,6 @@ spring:
       # No pacote de produção (gerar-pacote.bat) o site fica na pasta "site" ao lado da API,
       # e a própria API serve as páginas: tudo num endereço só.
       static-locations: classpath:/static/,file:./site/
-  # SMTP: defina SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME e SPRING_MAIL_PASSWORD.
-  mail:
-    properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
-      mail.smtp.connectiontimeout: 10000
-      mail.smtp.timeout: 10000
-      mail.smtp.writetimeout: 10000
 
 mulhermais:
   cors:
@@ -41,9 +33,7 @@ mulhermais:
     api-key: ${ANTHROPIC_API_KEY:}
     modelo: ${IA_MODELO:claude-opus-5-5}
   contato:
-    remetente: ${MAIL_FROM:}
     segredo-assinatura: ${CONTATO_SEGREDO:}
-    simular-envio: false
   # Consulta automática do registro profissional. Sem URL, o registro fica PENDENTE para
   # conferência manual. Exemplo:
   # validacao:

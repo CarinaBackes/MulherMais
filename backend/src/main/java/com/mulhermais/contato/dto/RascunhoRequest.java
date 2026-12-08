@@ -14,6 +14,6 @@ public record RascunhoRequest(
         @Size(max = 120, message = "Contato muito longo (máximo 120 caracteres).") String contato,
         @Schema(description = "Resumo curto e opcional do que precisa", nullable = true)
         @Size(max = 500, message = "O resumo deve ter no máximo 500 caracteres.") String resumo,
-        @Schema(description = "A usuária autoriza enviar o contato (e o resumo) à voluntária")
+        @Schema(description = "A usuária autoriza incluir o contato (e o resumo) na mensagem à voluntária")
         @AssertTrue(message = "É preciso autorizar o envio dos seus dados à voluntária.") boolean autorizaEnvio) {
 }

@@ -17,6 +17,7 @@ PostgreSQL. As tabelas são criadas e atualizadas pela própria API com o
 | `V2__fase2_voluntarias` | Fase 2: área médica; dados do formulário "Seja voluntária" (telefone, aceite do termo, aprovação da equipe); `tb_registros_profissionais` ganha chave primária e o status da conferência (as colunas originais da equipe continuam com o mesmo nome); `tb_solicitacao_contato` (registro dos pedidos de contato, **sem** o texto). |
 | `V3__chatbot` | Perguntas e opções do chatbot (antes ficavam em `data.sql`) e as sessões de conversa. |
 | `V4__historico_equipe` | `tb_historico_equipe`: quem da equipe conferiu, aprovou ou reprovou cada cadastro, e quando. Só cria a tabela nova. |
+| `V5__contato_pelo_email_da_usuaria` | O pedido de contato sai do e-mail da própria usuária: `tb_solicitacao_contato.st_envio` passa a aceitar `ABERTO_NO_EMAIL`. Nenhuma coluna muda. |
 
 ### Regra de visibilidade
 

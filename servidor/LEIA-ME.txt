@@ -3,7 +3,7 @@ MULHER+ — PACOTE DO SERVIDOR
 O que tem nesta pasta
   mulhermais.jar          a API; ela também serve as páginas do site
   site\                   as páginas do site
-  .env                    a configuração: banco, chaves da equipe, e-mail (NÃO compartilhe)
+  .env                    a configuração: banco e chaves da equipe (NÃO compartilhe)
   iniciar-servidor.bat    liga tudo no Windows (clique duas vezes)
   iniciar-servidor.sh     liga tudo no Linux (bash iniciar-servidor.sh)
 

@@ -374,22 +374,25 @@ export function createLocalChatbot() {
       return {
         voluntariaId: volunteer.id,
         nomeVoluntaria: volunteer.name,
+        emailVoluntaria: volunteer.email,
         contato: contact,
         assunto: `Mulher+: pedido de contato (${label})`,
-        corpo: `${body}\n\n—\nMensagem enviada pelo Mulher+ a pedido da usuária, que leu e confirmou este texto. O Mulher+ não guarda o conteúdo desta mensagem.`,
+        corpo: `${body}\n\n—\nMensagem preparada pelo Mulher+ e enviada pela própria usuária, do e-mail dela. O Mulher+ não guarda o conteúdo desta mensagem.`,
         redigidoPorIa: false,
         token: 'demo',
       }
     },
 
-    /** Simula a confirmação: no modo demonstração nenhum e-mail sai daqui. */
+    /** Confirma o pedido: o site abre o e-mail da própria usuária, como no serviço no ar. */
     contactSend(draft) {
-      contactableVolunteer(draft.voluntariaId)
+      const volunteer = contactableVolunteer(draft.voluntariaId)
       contactsSent += 1
       return {
-        status: 'SIMULADO',
-        mensagem:
-          'Modo demonstração: o e-mail não foi enviado de verdade. Com o serviço no ar, a voluntária recebe esta mensagem.',
+        status: 'ABERTO_NO_EMAIL',
+        mensagem: `Assim que você enviar pelo seu e-mail, ${volunteer.name} recebe a mensagem e vai falar com você pelo contato que você informou.`,
+        para: volunteer.email,
+        assunto: draft.assunto,
+        corpo: draft.corpo,
       }
     },
   }

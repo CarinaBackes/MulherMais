@@ -81,17 +81,20 @@ No perfil `dev` as chaves são `dev-maria`, `dev-andre` e `dev-carina` (só para
 Site: no fim do chat, depois da lista de voluntárias · API: `POST /api/v1/contato/rascunho` e `POST /api/v1/contato/envio`
 
 1. A usuária escolhe a voluntária, informa um **contato seguro** (e-mail ou telefone que só ela
-   acessa) e, se quiser, um **resumo curto** (até 500 caracteres), e autoriza o envio.
+   acessa) e, se quiser, um **resumo curto** (até 500 caracteres), e autoriza incluí-los na mensagem.
 2. A API redige o e-mail só com esses dados (nada da conversa com o chatbot é usado). Com a
    `ANTHROPIC_API_KEY` configurada, quem redige é um modelo de IA; sem a chave, ou se a resposta
    da IA não passar nas conferências (contato intacto, tamanho, sem lacunas), usa-se um texto padrão.
 3. A usuária lê o texto completo e confirma.
-4. O e-mail é enviado por SMTP para a voluntária, **exatamente** como foi exibido: a prévia é
-   assinada (HMAC) e qualquer alteração ou atraso maior que 30 minutos invalida o envio.
-5. Fica registrado apenas que houve um pedido (voluntária, área, data, status do envio e se a IA
-   redigiu). **O texto do e-mail, o contato e o resumo não são guardados.**
+4. O site abre o **e-mail da própria usuária** já preenchido (destinatário, assunto e texto), com
+   os botões "Abrir no Gmail", "Abrir no Outlook" e "Outro app de e-mail". Ela clica em Enviar e a
+   mensagem sai do endereço dela direto para a voluntária, que responde para ela. O servidor
+   **não envia e-mails** (não precisa de SMTP). A prévia é assinada (HMAC): texto alterado ou
+   confirmado depois de 30 minutos é recusado.
+5. Fica registrado apenas que houve um pedido (voluntária, área, data, status `ABERTO_NO_EMAIL` e
+   se a IA redigiu). **O texto do e-mail, o contato e o resumo não são guardados.**
 
-Proteções contra abuso: no máximo 3 pedidos por conversa e 10 envios por hora por endereço IP.
+Proteções contra abuso: no máximo 3 pedidos por conversa e 10 por hora por endereço IP.
 
 ## 3. Banco de dados em PostgreSQL
 

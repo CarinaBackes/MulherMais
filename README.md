@@ -25,7 +25,7 @@ alguns minutos** (precisa de internet para baixar as dependências); depois é r
 | `http://localhost:5173/#equipe` | Painel da equipe (chaves de teste: `dev-maria`, `dev-andre`, `dev-carina`) |
 
 Esse é o **modo local de demonstração**: banco em memória com voluntárias fictícias (os dados
-somem ao fechar), e-mails apenas simulados. Nada é gravado no banco real. Para parar, feche as
+somem ao fechar). Nada é gravado no banco real. Para parar, feche as
 janelas "Mulher+ API" e "Mulher+ Site" (no Linux/macOS, `Ctrl+C`).
 
 ## Estrutura do repositório
@@ -33,7 +33,7 @@ janelas "Mulher+ API" e "Mulher+ Site" (no Linux/macOS, `Ctrl+C`).
 | Pasta | O que tem |
 |---|---|
 | [`frontend/`](frontend) | Site em React + Vite: página inicial, chat de acolhimento, cadastro "Seja voluntária" e painel da equipe. |
-| [`backend/`](backend) | API em Spring Boot (Java 17+): chatbot, cadastro e conferência de voluntárias, pedido de contato por e-mail. |
+| [`backend/`](backend) | API em Spring Boot (Java 17+): chatbot, cadastro e conferência de voluntárias, pedido de contato (a usuária envia o e-mail da própria conta). |
 | [`database/`](database) | Migrações do PostgreSQL (Flyway), dados de exemplo e consultas úteis. Veja o [README do banco](database/README.md). |
 | [`docs/`](docs) | [O que entrou na fase 2](docs/fase-2.md) e [exemplos da API](docs/api.md). |
 
@@ -60,7 +60,6 @@ A API sobe em `http://localhost:8080`, cria as tabelas sozinha e, no perfil `dev
 
 - carrega voluntárias de exemplo (fictícias);
 - abre a documentação interativa em `http://localhost:8080/swagger-ui.html`;
-- **simula** o envio de e-mails (nada sai do servidor);
 - aceita as chaves de teste `dev-maria`, `dev-andre` e `dev-carina` no painel da equipe.
 
 > **Use o perfil `dev` só com o banco local (Docker ou H2), nunca no banco real:** ele cadastra
@@ -115,8 +114,7 @@ de novo: ele troca a API e o site e mantém o `.env` do pacote. Detalhes em `ser
 | `SPRING_FLYWAY_BASELINE_ON_MIGRATE`, `SPRING_FLYWAY_BASELINE_VERSION` | Só na primeira vez num banco que já existia antes (veja [database/README.md](database/README.md#banco-que-já-existia-antes-da-fase-2)). |
 | `SERVER_PORT` | Porta do servidor (padrão 8080). |
 | `CORS_ORIGINS` | Só se o site ficar em outro endereço que a API. |
-| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `MAIL_FROM` | Envio dos pedidos de contato por e-mail (SMTP). Sem SMTP, o pedido de contato responde que o serviço está indisponível. |
-| `CONTATO_SEGREDO` | Assina a prévia do e-mail para garantir que o texto enviado é o que a usuária leu. |
+| `CONTATO_SEGREDO` | Assina a prévia do e-mail para garantir que o texto é o que a usuária leu. Não precisa de SMTP: o e-mail à voluntária sai da conta da própria usuária. |
 | `ANTHROPIC_API_KEY` | Opcional. Com a chave, a IA redige o e-mail; sem ela, usa um texto padrão. |
 
 A conferência automática do registro profissional precisa de acesso a um serviço de consulta

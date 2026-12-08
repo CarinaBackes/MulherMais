@@ -42,7 +42,7 @@ class ContatoFlowTest {
     }
 
     @Test
-    void rascunhoConfirmadoEEnviadoSemGuardarTexto() throws Exception {
+    void confirmadoAbreOEmailDaUsuariaSemGuardarTexto() throws Exception {
         Object[] c = conversaFinalizada();
         long antes = solicitacoes.count();
 
@@ -50,6 +50,7 @@ class ContatoFlowTest {
                         rascunho(c[0], c[1], "maria.segura@email.example", "Preciso de apoio, prefiro à noite.", true))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nomeVoluntaria").value("Dra. Ana Souza (exemplo)"))
+                .andExpect(jsonPath("$.emailVoluntaria").value(containsString("@")))
                 .andExpect(jsonPath("$.corpo").value(containsString("maria.segura@email.example")))
                 .andExpect(jsonPath("$.corpo").value(containsString("Preciso de apoio, prefiro à noite.")))
                 .andExpect(jsonPath("$.redigidoPorIa").value(false)) // sem ANTHROPIC_API_KEY nos testes
@@ -71,7 +72,11 @@ class ContatoFlowTest {
 
         TestSupport.postJson(mvc, "/api/v1/contato/envio", JSONObject.toJSONString(envio))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("SIMULADO"));
+                .andExpect(jsonPath("$.status").value("ABERTO_NO_EMAIL"))
+                // Dados para o site abrir o e-mail da própria usuária: o servidor não envia nada.
+                .andExpect(jsonPath("$.para").value((String) JsonPath.read(body, "$.emailVoluntaria")))
+                .andExpect(jsonPath("$.assunto").value((String) envio.get("assunto")))
+                .andExpect(jsonPath("$.corpo").value((String) envio.get("corpo")));
 
         org.assertj.core.api.Assertions.assertThat(solicitacoes.count()).isEqualTo(antes + 1);
     }

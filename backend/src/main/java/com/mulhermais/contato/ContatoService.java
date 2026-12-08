@@ -6,7 +6,6 @@ import com.mulhermais.chatbot.repository.ChatSessionRepository;
 import com.mulhermais.chatbot.service.ChatbotService;
 import com.mulhermais.common.InvalidInputException;
 import com.mulhermais.common.ResourceNotFoundException;
-import com.mulhermais.common.ServiceUnavailableException;
 import com.mulhermais.common.Textos;
 import com.mulhermais.common.TooManyRequestsException;
 import com.mulhermais.config.MulherMaisProperties;
@@ -17,9 +16,6 @@ import com.mulhermais.contato.dto.RascunhoResponse;
 import com.mulhermais.voluntaria.AuxilioRepository;
 import com.mulhermais.voluntaria.Voluntaria;
 import com.mulhermais.voluntaria.VoluntariaRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -28,13 +24,13 @@ import java.time.Instant;
  * "Quero que uma voluntária entre em contato comigo":
  * 1) {@link #rascunho}: a IA redige o e-mail só com os dados autorizados; nada é salvo;
  * 2) a usuária lê o texto e confirma;
- * 3) {@link #enviar}: confere a assinatura, envia por SMTP e registra o envio
- *    (sem o texto e sem o contato da usuária).
+ * 3) {@link #enviar}: confere a assinatura, registra o pedido (sem o texto e sem o contato da
+ *    usuária) e devolve destinatário, assunto e texto. O site abre o e-mail da própria usuária
+ *    (Gmail, Outlook ou o aplicativo dela) já preenchido, e ela mesma envia à voluntária.
+ *    O servidor não envia e-mails.
  */
 @Service
 public class ContatoService {
-
-    private static final Logger log = LoggerFactory.getLogger(ContatoService.class);
 
     private final ChatbotService chatbot;
     private final ChatSessionRepository sessions;
@@ -42,14 +38,13 @@ public class ContatoService {
     private final AuxilioRepository auxilios;
     private final RedatorEmail redator;
     private final AssinaturaRascunho assinatura;
-    private final EnvioEmail envio;
     private final SolicitacaoContatoRepository solicitacoes;
     private final LimiteDeTaxa limite;
     private final MulherMaisProperties props;
 
     public ContatoService(ChatbotService chatbot, ChatSessionRepository sessions, VoluntariaRepository voluntarias,
                           AuxilioRepository auxilios, RedatorEmail redator, AssinaturaRascunho assinatura,
-                          EnvioEmail envio, SolicitacaoContatoRepository solicitacoes, LimiteDeTaxa limite,
+                          SolicitacaoContatoRepository solicitacoes, LimiteDeTaxa limite,
                           MulherMaisProperties props) {
         this.chatbot = chatbot;
         this.sessions = sessions;
@@ -57,14 +52,12 @@ public class ContatoService {
         this.auxilios = auxilios;
         this.redator = redator;
         this.assinatura = assinatura;
-        this.envio = envio;
         this.solicitacoes = solicitacoes;
         this.limite = limite;
         this.props = props;
     }
 
     public RascunhoResponse rascunho(RascunhoRequest req) {
-        envio.verificarDisponivel();
         ChatSession sessao = sessaoFinalizada(req.sessionId());
         Voluntaria v = voluntariaDisponivel(req.voluntariaId(), sessao);
         String contato = Textos.limparOuNulo(req.contato());
@@ -77,7 +70,7 @@ public class ContatoService {
         Instant expira = Instant.now().plus(props.getContato().getValidadeRascunho());
         String token = assinatura.assinar(expira, campos(sessao.getId(), v.getId(), contato,
                 rascunho.assunto(), rascunho.corpo(), rascunho.redigidoPorIa()));
-        return new RascunhoResponse(v.getId(), v.getNome(), contato, rascunho.assunto(), rascunho.corpo(),
+        return new RascunhoResponse(v.getId(), v.getNome(), v.getEmail(), contato, rascunho.assunto(), rascunho.corpo(),
                 rascunho.redigidoPorIa(), expira, token);
     }
 
@@ -92,24 +85,15 @@ public class ContatoService {
         limite.registrar(ip == null ? "?" : ip);
         int auxilioId = auxilios.findByArea(sessao.getArea()).orElseThrow().getId();
 
-        StatusEnvio status;
-        try {
-            status = envio.enviar(v.getEmail(), req.contato(), req.assunto(), req.corpo());
-        } catch (MailException e) {
-            log.warn("Falha no envio SMTP para a voluntária {}: {}", v.getId(), e.getClass().getSimpleName());
-            solicitacoes.save(new SolicitacaoContato(v.getId(), auxilioId, StatusEnvio.FALHOU, req.redigidoPorIa()));
-            throw new ServiceUnavailableException(
-                    "Não foi possível enviar o e-mail agora. Tente de novo em alguns minutos "
-                            + "ou use os contatos da voluntária mostrados acima.");
-        }
-        solicitacoes.save(new SolicitacaoContato(v.getId(), auxilioId, status, req.redigidoPorIa()));
+        solicitacoes.save(new SolicitacaoContato(v.getId(), auxilioId, StatusEnvio.ABERTO_NO_EMAIL,
+                req.redigidoPorIa()));
         sessao.setContactsSent(sessao.getContactsSent() + 1);
         sessions.save(sessao);
 
-        String mensagem = status == StatusEnvio.ENVIADO
-                ? "Pronto! Enviamos sua mensagem para " + v.getNome() + ". Ela vai falar com você pelo contato informado."
-                : "Modo de teste: o envio foi simulado e nenhum e-mail saiu do servidor.";
-        return new EnvioResponse(status, mensagem);
+        return new EnvioResponse(StatusEnvio.ABERTO_NO_EMAIL,
+                "Assim que você enviar pelo seu e-mail, " + v.getNome()
+                        + " recebe a mensagem e vai falar com você pelo contato que você informou.",
+                v.getEmail(), req.assunto(), req.corpo());
     }
 
     private ChatSession sessaoFinalizada(String sessionId) {

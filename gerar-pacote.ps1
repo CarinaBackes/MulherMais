@@ -88,7 +88,7 @@ if (Test-Path $envPacote) {
 
 Write-Host ''
 Write-Host "Pacote pronto em $pacote" -ForegroundColor Green
-Write-Host '  1. Confira o .env (banco, chaves da equipe, e-mail).'
+Write-Host '  1. Confira o .env (banco e chaves da equipe).'
 Write-Host '  2. Faça o backup do banco (pg_dump) antes da primeira vez.'
 Write-Host '  3. Clique duas vezes em iniciar-servidor.bat (Linux: bash iniciar-servidor.sh).'
 Write-Host '  Mais detalhes em LEIA-ME.txt.'

@@ -8,10 +8,11 @@ import java.time.Instant;
 public record RascunhoResponse(
         Integer voluntariaId,
         String nomeVoluntaria,
+        @Schema(description = "E-mail da voluntária, para onde a usuária vai enviar") String emailVoluntaria,
         String contato,
         String assunto,
         String corpo,
         @Schema(description = "true quando o texto foi redigido pela IA; false = texto padrão") boolean redigidoPorIa,
         Instant expiraEm,
-        @Schema(description = "Assinatura do rascunho; garante que o texto enviado é o mesmo exibido") String token) {
+        @Schema(description = "Assinatura do rascunho; garante que o texto confirmado é o mesmo exibido") String token) {
 }

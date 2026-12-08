@@ -1,4 +1,4 @@
-# Perfil de desenvolvimento: Swagger, dados de exemplo e envio de e-mail simulado.
+# Perfil de desenvolvimento: Swagger e dados de exemplo.
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/seed
@@ -9,8 +9,6 @@ mulhermais:
   admin:
     # Chaves de demonstração (só no perfil dev, com dados fictícios). Em produção use ADMIN_TOKENS.
     tokens: "${ADMIN_TOKENS:Maria:dev-maria,Andre:dev-andre,Carina:dev-carina}"
-  contato:
-    simular-envio: true
 
 springdoc:
   api-docs:

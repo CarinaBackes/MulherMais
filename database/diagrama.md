@@ -66,7 +66,7 @@ erDiagram
         int id_voluntario FK
         int id_auxilio FK
         timestamp dt_solicitacao
-        varchar st_envio "ENVIADO, FALHOU, SIMULADO"
+        varchar st_envio "ABERTO_NO_EMAIL (antes: ENVIADO, FALHOU, SIMULADO)"
         boolean fl_redigido_por_ia
     }
     tb_historico_equipe {

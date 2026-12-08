@@ -61,17 +61,13 @@ public class MulherMaisProperties {
 
     @Data
     public static class Contato {
-        /** Remetente dos e-mails enviados às voluntárias. */
-        private String remetente = "";
-        /** Sem SMTP configurado, registra o envio como SIMULADO em vez de falhar (só desenvolvimento). */
-        private boolean simularEnvio = false;
-        /** Segredo HMAC que garante que o texto enviado é o mesmo que a usuária viu. Vazio = gerado ao iniciar. */
+        /** Segredo HMAC que garante que o texto confirmado é o mesmo que a usuária viu. Vazio = gerado ao iniciar. */
         private String segredoAssinatura = "";
         /** Validade do rascunho mostrado à usuária. */
         private Duration validadeRascunho = Duration.ofMinutes(30);
-        /** Máximo de e-mails por conversa do chatbot. */
+        /** Máximo de pedidos de contato por conversa do chatbot. */
         private int limitePorSessao = 3;
-        /** Máximo de e-mails por endereço IP em uma hora. */
+        /** Máximo de pedidos de contato por endereço IP em uma hora. */
         private int limitePorHora = 10;
     }
 

@@ -29,7 +29,7 @@ public final class ModeloEmail {
 
     /** Rodapé fixo, acrescentado a todo e-mail (redigido pela IA ou não). */
     public static String rodape() {
-        return "\n\n—\nMensagem enviada pelo Mulher+ a pedido da usuária, que leu e confirmou este texto. "
+        return "\n\n—\nMensagem preparada pelo Mulher+ e enviada pela própria usuária, do e-mail dela. "
                 + "O Mulher+ não guarda o conteúdo desta mensagem.";
     }
 }
