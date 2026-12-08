@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Inicia o Mulher+ neste computador (Linux ou macOS): a API e o site.
 # Modo local de demonstração: banco em memória com voluntárias de exemplo,
-# e-mails simulados e token "dev" no painel da equipe.
+# e-mails simulados e chaves de teste (dev-maria, dev-andre, dev-carina) no painel da equipe.
 #
 # Uso: bash iniciar.sh      (Ctrl+C para parar tudo)
 set -euo pipefail
@@ -35,7 +35,7 @@ done
 echo " pronto."
 
 echo
-echo "Mulher+ rodando em http://localhost:5173 (painel da equipe: #equipe, token: dev)"
+echo "Mulher+ rodando em http://localhost:5173 (painel da equipe: #equipe, chaves: dev-maria, dev-andre, dev-carina)"
 echo "Ctrl+C para parar tudo."
 cd frontend
 npm run dev -- --port 5173 --strictPort --open

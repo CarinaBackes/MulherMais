@@ -46,12 +46,33 @@ oficial (o painel mostra o link) e marca o resultado.
 
 ### Painel da equipe
 
-Site: `/#equipe` (pede o token `ADMIN_TOKEN`) · API: `/api/v1/admin/voluntarias` (cabeçalho `X-Admin-Token`)
+Site: `/#equipe` (pede a chave da pessoa) · API: `/api/v1/admin/voluntarias` (cabeçalho `X-Admin-Token`)
+
+O site não tem login. Cada pessoa da equipe tem a **própria chave**, definida no servidor:
+
+```text
+ADMIN_TOKENS=Maria:<chave da Maria>,Andre:<chave do Andre>,Carina:<chave da Carina>
+```
+
+- o painel mostra quem entrou ("Entrou como Andre");
+- cada conferência, aprovação ou reprovação fica gravada em `tb_historico_equipe` com o nome e a hora;
+- 5 chaves erradas seguidas bloqueiam o endereço por 15 minutos;
+- sem uso por 30 minutos, o painel sai sozinho;
+- para tirar o acesso de alguém, apague a parte `Nome:chave` dela e reinicie a API.
+
+Gerar uma chave (PowerShell), uma vez para cada pessoa:
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b).TrimEnd('=').Replace('+','-').Replace('/','_')
+```
+
+No perfil `dev` as chaves são `dev-maria`, `dev-andre` e `dev-carina` (só para testar no computador).
 
 - lista os cadastros por status (aguardando, aprovadas, reprovadas);
 - mostra o registro, o resultado da consulta e o link da consulta oficial;
 - marca o registro como `VALIDADO` ou `INVALIDO`, ou consulta de novo;
-- aprova ou reprova o cadastro.
+- aprova ou reprova o cadastro;
+- mostra quem aprovou ou reprovou e o histórico de ações da equipe.
 
 **Só aparecem no chatbot as voluntárias com cadastro `APROVADO` e registro `VALIDADO`.**
 

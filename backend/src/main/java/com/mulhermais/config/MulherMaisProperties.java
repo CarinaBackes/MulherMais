@@ -31,8 +31,18 @@ public class MulherMaisProperties {
 
     @Data
     public static class Admin {
-        /** Token do painel da equipe (cabeçalho X-Admin-Token). Vazio = painel desligado. */
+        /**
+         * Chave individual de cada pessoa da equipe, no formato {@code Nome:chave,Nome:chave}
+         * (ex.: {@code Maria:...,Andre:...,Carina:...}). Enviada no cabeçalho X-Admin-Token.
+         * Vazio (e sem {@link #token}) = painel desligado.
+         */
+        private String tokens = "";
+        /** Formato antigo: uma chave só para toda a equipe (aparece como "Equipe"). Prefira {@link #tokens}. */
         private String token = "";
+        /** Tentativas com chave errada, por endereço IP, antes do bloqueio. */
+        private int maxTentativas = 5;
+        /** Por quanto tempo o endereço fica bloqueado depois de errar a chave demais. */
+        private Duration bloqueio = Duration.ofMinutes(15);
     }
 
     @Data

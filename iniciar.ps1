@@ -1,7 +1,7 @@
 ﻿# Inicia o Mulher+ neste computador: a API (Spring Boot) e o site (React + Vite).
 #
 # Roda no modo local de demonstração: banco em memória com voluntárias de exemplo
-# (fictícias), e-mails simulados e token "dev" no painel da equipe. Nada é gravado
+# (fictícias), e-mails simulados e chaves de teste (dev-maria, dev-andre, dev-carina) no painel da equipe. Nada é gravado
 # no banco real.
 #
 # Uso: clique duas vezes em iniciar.bat
@@ -190,7 +190,7 @@ Write-Host 'Mulher+ rodando!' -ForegroundColor Green
 Write-Host "  Site:               $urlSite"
 Write-Host "  Chat:               $($urlSite)#ajuda"
 Write-Host "  Seja voluntária:    $($urlSite)#voluntaria"
-Write-Host "  Painel da equipe:   $($urlSite)#equipe   (token: dev)"
+Write-Host "  Painel da equipe:   $($urlSite)#equipe   (chaves: dev-maria, dev-andre, dev-carina)"
 Write-Host ''
 Write-Host 'Para parar, feche as janelas "Mulher+ API" e "Mulher+ Site".'
 exit 0

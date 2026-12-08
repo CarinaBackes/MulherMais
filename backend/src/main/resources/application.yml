@@ -27,6 +27,8 @@ mulhermais:
   cors:
     origens-permitidas: ${CORS_ORIGINS:}
   admin:
+    # Uma chave por pessoa da equipe: Nome:chave,Nome:chave (veja .env.example).
+    tokens: ${ADMIN_TOKENS:}
     token: ${ADMIN_TOKEN:}
   chatbot:
     sessao-expira-em: 6h

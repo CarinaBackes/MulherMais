@@ -17,12 +17,13 @@ o Swagger fica desligado.
 | `POST /api/v1/voluntarias` | Formulário "Seja voluntária". |
 | `GET /api/v1/localidades/estados` | Os 27 estados. |
 | `GET /api/v1/localidades/estados/{uf}/cidades` | Cidades já cadastradas no estado. |
+| `GET /api/v1/admin/voluntarias/sessao` | Diz de quem é a chave: `{"nome":"Andre"}`. |
 | `GET /api/v1/admin/voluntarias?status=` | Painel da equipe: lista cadastros (`AGUARDANDO`, `APROVADO`, `REPROVADO`). |
 | `POST /api/v1/admin/voluntarias/{id}/validacao` | Conferência manual do registro: `{"status":"VALIDADO"\|"INVALIDO","observacao":"..."}`. |
 | `POST /api/v1/admin/voluntarias/{id}/reconsulta` | Consulta o registro de novo no serviço configurado. |
 | `POST /api/v1/admin/voluntarias/{id}/aprovacao` | Decisão: `{"status":"APROVADO"\|"REPROVADO","observacao":"..."}`. |
 
-Os endpoints `/admin` exigem o cabeçalho `X-Admin-Token` (variável `ADMIN_TOKEN`; no perfil `dev`, `dev`).
+Os endpoints `/admin` exigem o cabeçalho `X-Admin-Token` com a chave de uma pessoa da equipe (variável `ADMIN_TOKENS`; no perfil `dev`, `dev-maria`, `dev-andre` ou `dev-carina`). Depois de 5 chaves erradas seguidas, o endereço fica bloqueado por 15 minutos (`429`).
 
 ### Ids das opções do chatbot
 
@@ -162,9 +163,9 @@ POST /api/v1/voluntarias   (mesmo e-mail de novo)
 
 ```text
 GET /api/v1/admin/voluntarias?status=AGUARDANDO          (sem token)
-403 { "status": 403, "error": "Forbidden", "message": "Token da equipe inválido." }
+403 { "status": 403, "error": "Forbidden", "message": "Chave da equipe inválida." }
 
-GET /api/v1/admin/voluntarias?status=AGUARDANDO          X-Admin-Token: dev
+GET /api/v1/admin/voluntarias?status=AGUARDANDO          X-Admin-Token: dev-andre
 200 [
   {
     "id": 9,

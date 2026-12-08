@@ -91,35 +91,51 @@ class CadastroVoluntariaTest {
         // Ainda não aparece no chatbot.
         assertPelotasMedica(false);
 
-        // Painel sem token -> 403; com token errado -> 403.
+        // Painel sem chave -> 403; com chave errada -> 403; a chave antiga "dev" não vale mais.
         mvc.perform(get(ADMIN)).andExpect(status().isForbidden());
         mvc.perform(get(ADMIN).header("X-Admin-Token", "errado")).andExpect(status().isForbidden());
+        mvc.perform(get(ADMIN).header("X-Admin-Token", "dev")).andExpect(status().isForbidden());
 
-        mvc.perform(get(ADMIN).param("status", "AGUARDANDO").header("X-Admin-Token", "dev"))
+        // Cada pessoa da equipe entra com a própria chave.
+        mvc.perform(get(ADMIN + "/sessao").header("X-Admin-Token", "dev-carina"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Carina"));
+
+        mvc.perform(get(ADMIN).param("status", "AGUARDANDO").header("X-Admin-Token", "dev-maria"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].email").value(hasItem("rita@teste.example")));
 
         // Aprovar sem registro validado ainda não basta.
-        mvc.perform(post(ADMIN + "/" + id + "/aprovacao").header("X-Admin-Token", "dev")
+        mvc.perform(post(ADMIN + "/" + id + "/aprovacao").header("X-Admin-Token", "dev-maria")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"APROVADO\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.visivelNoChatbot").value(false))
+                .andExpect(jsonPath("$.decididoPor").value("Maria"))
+                .andExpect(jsonPath("$.historico[0].administrador").value("Maria"))
+                .andExpect(jsonPath("$.historico[0].acao").value("APROVADO"))
                 .andExpect(jsonPath("$.cidades[0]").value("Pelotas/RS"))
                 .andExpect(jsonPath("$.registros[0].urlConsultaOficial").value("https://portal.cfm.org.br/busca-medicos/"));
         assertPelotasMedica(false);
 
-        mvc.perform(post(ADMIN + "/" + id + "/validacao").header("X-Admin-Token", "dev")
+        mvc.perform(post(ADMIN + "/" + id + "/validacao").header("X-Admin-Token", "dev-andre")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"VALIDADO\",\"observacao\":\"Conferido no portal do CFM\"}"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registros[0].resultado").value(containsString("Andre")))
+                .andExpect(jsonPath("$.historico[0].administrador").value("Andre"))
+                .andExpect(jsonPath("$.historico[0].acao").value("REGISTRO_VALIDADO"))
+                .andExpect(jsonPath("$.historico[1].administrador").value("Maria"))
                 .andExpect(jsonPath("$.visivelNoChatbot").value(true))
                 .andExpect(jsonPath("$.registros[0].statusValidacao").value("VALIDADO"));
         assertPelotasMedica(true);
 
         // Reprovar tira do chatbot de novo.
-        mvc.perform(post(ADMIN + "/" + id + "/aprovacao").header("X-Admin-Token", "dev")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"REPROVADO\"}"))
-                .andExpect(jsonPath("$.visivelNoChatbot").value(false));
+        mvc.perform(post(ADMIN + "/" + id + "/aprovacao").header("X-Admin-Token", "dev-carina")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"REPROVADO\",\"observacao\":\"Teste\"}"))
+                .andExpect(jsonPath("$.visivelNoChatbot").value(false))
+                .andExpect(jsonPath("$.decididoPor").value("Carina"))
+                .andExpect(jsonPath("$.historico.length()").value(3));
         assertPelotasMedica(false);
     }
 

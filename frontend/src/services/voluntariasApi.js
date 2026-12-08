@@ -15,6 +15,11 @@ export function listarCidades(uf) {
 const ADMIN_PATH = '/api/v1/admin/voluntarias'
 const adminHeaders = (token) => ({ 'X-Admin-Token': token })
 
+/** Confere a chave e devolve o nome da pessoa da equipe ({ nome }). */
+export function sessaoEquipe(token) {
+  return apiRequest(`${ADMIN_PATH}/sessao`, { headers: adminHeaders(token) })
+}
+
 export function listarCadastros(token, status) {
   const query = status ? `?status=${encodeURIComponent(status)}` : ''
   return apiRequest(`${ADMIN_PATH}${query}`, { headers: adminHeaders(token) })

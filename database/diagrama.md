@@ -69,6 +69,14 @@ erDiagram
         varchar st_envio "ENVIADO, FALHOU, SIMULADO"
         boolean fl_redigido_por_ia
     }
+    tb_historico_equipe {
+        int id_historico PK "V4"
+        int id_voluntario FK
+        varchar nm_administrador "quem fez"
+        varchar ds_acao "APROVADO, REPROVADO, REGISTRO_VALIDADO, ..."
+        varchar ds_observacao
+        timestamp dt_acao
+    }
 
     tb_estado ||--o{ tb_cidade : "tem"
     tb_estado ||--o{ tb_registros_profissionais : "UF do registro"
@@ -80,6 +88,7 @@ erDiagram
     tb_cidade ||--o{ tb_modalidade_presencial : "em"
     tb_voluntarios ||--o{ tb_solicitacao_contato : "recebe"
     tb_auxilio ||--o{ tb_solicitacao_contato : "área"
+    tb_voluntarios ||--o{ tb_historico_equipe : "ações da equipe"
 ```
 
 ## Tabelas do chatbot (V3)

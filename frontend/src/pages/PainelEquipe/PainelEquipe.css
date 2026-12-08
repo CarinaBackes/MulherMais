@@ -157,3 +157,35 @@
   transform: translateX(-50%);
   box-shadow: var(--shadow-button);
 }
+
+.painel__usuario {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.painel-card__decisao {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.painel-historico {
+  font-size: 0.9rem;
+}
+
+.painel-historico summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.painel-historico ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+
+.painel-historico__data {
+  color: var(--color-text-muted);
+}

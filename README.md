@@ -22,7 +22,7 @@ alguns minutos** (precisa de internet para baixar as dependências); depois é r
 |---|---|
 | `http://localhost:5173/#ajuda` | Chat de acolhimento |
 | `http://localhost:5173/#voluntaria` | Cadastro "Seja voluntária" |
-| `http://localhost:5173/#equipe` | Painel da equipe (token: `dev`) |
+| `http://localhost:5173/#equipe` | Painel da equipe (chaves de teste: `dev-maria`, `dev-andre`, `dev-carina`) |
 
 Esse é o **modo local de demonstração**: banco em memória com voluntárias fictícias (os dados
 somem ao fechar), e-mails apenas simulados. Nada é gravado no banco real. Para parar, feche as
@@ -61,7 +61,7 @@ A API sobe em `http://localhost:8080`, cria as tabelas sozinha e, no perfil `dev
 - carrega voluntárias de exemplo (fictícias);
 - abre a documentação interativa em `http://localhost:8080/swagger-ui.html`;
 - **simula** o envio de e-mails (nada sai do servidor);
-- aceita o token `dev` no painel da equipe.
+- aceita as chaves de teste `dev-maria`, `dev-andre` e `dev-carina` no painel da equipe.
 
 > **Use o perfil `dev` só com o banco local (Docker ou H2), nunca no banco real:** ele cadastra
 > voluntárias fictícias que aparecem no chat.
@@ -101,7 +101,7 @@ Copie [`.env.example`](.env.example) e preencha:
 | Variável | Para quê |
 |---|---|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Conexão com o PostgreSQL. |
-| `ADMIN_TOKEN` | Token do painel da equipe. Sem ele, o painel fica bloqueado. |
+| `ADMIN_TOKENS` | Uma chave por pessoa da equipe: `Maria:chave,Andre:chave,Carina:chave`. Sem ela, o painel fica bloqueado. Veja [docs/fase-2.md](docs/fase-2.md#painel-da-equipe). |
 | `CORS_ORIGINS` | Endereço do site que pode chamar a API. |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `MAIL_FROM` | Envio dos pedidos de contato por e-mail (SMTP). Sem SMTP, o pedido de contato responde que o serviço está indisponível. |
 | `CONTATO_SEGREDO` | Assina a prévia do e-mail para garantir que o texto enviado é o que a usuária leu. |

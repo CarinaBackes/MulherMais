@@ -7,7 +7,8 @@ mulhermais:
   cors:
     origens-permitidas: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173}
   admin:
-    token: ${ADMIN_TOKEN:dev}
+    # Chaves de demonstração (só no perfil dev, com dados fictícios). Em produção use ADMIN_TOKENS.
+    tokens: "${ADMIN_TOKENS:Maria:dev-maria,Andre:dev-andre,Carina:dev-carina}"
   contato:
     simular-envio: true
 

@@ -4,11 +4,36 @@ import {
   decidirCadastro,
   listarCadastros,
   reconsultarRegistro,
+  sessaoEquipe,
   validarRegistro,
 } from '../../services/voluntariasApi'
 import './PainelEquipe.css'
 
 const TOKEN_KEY = 'mulhermais.adminToken'
+const NOME_KEY = 'mulhermais.adminNome'
+const ATIVIDADE_KEY = 'mulhermais.adminAtividade'
+/** Sem mexer no painel por esse tempo, ele sai sozinho. */
+const INATIVIDADE_MS = 30 * 60 * 1000
+
+const ROTULO_ACAO = {
+  APROVADO: 'aprovou o cadastro',
+  REPROVADO: 'reprovou o cadastro',
+  REGISTRO_VALIDADO: 'marcou o registro como válido',
+  REGISTRO_INVALIDO: 'marcou o registro como inválido',
+  RECONSULTA: 'consultou o registro de novo',
+}
+
+/** A sessão salva só vale se houve atividade recente. */
+function sessaoSalva() {
+  const token = sessionStorage.getItem(TOKEN_KEY)
+  const ultima = Number(sessionStorage.getItem(ATIVIDADE_KEY) ?? 0)
+  if (!token || Date.now() - ultima > INATIVIDADE_MS) {
+    sessionStorage.removeItem(TOKEN_KEY)
+    sessionStorage.removeItem(NOME_KEY)
+    return { token: '', nome: '' }
+  }
+  return { token, nome: sessionStorage.getItem(NOME_KEY) ?? '' }
+}
 
 const FILTROS = [
   { valor: 'AGUARDANDO', rotulo: 'Aguardando' },
@@ -44,6 +69,9 @@ function mensagemDeErro(error) {
   return error instanceof ApiError ? error.message : 'Algo deu errado. Tente novamente.'
 }
 
+/** Chave errada, painel desligado ou endereço bloqueado: volta para a tela de entrada. */
+const deveSair = (error) => error instanceof ApiError && (error.status === 403 || error.status === 429)
+
 /** Resumo do que mudou, a partir da voluntária devolvida pela API. */
 function descreverResultado(voluntaria) {
   if (!voluntaria?.nome) return 'Alteração salva.'
@@ -72,6 +100,12 @@ function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
           </span>
           {voluntaria.visivelNoChatbot && (
             <span className="painel-selo painel-selo--visivel">Aparece no chatbot</span>
+          )}
+          {voluntaria.decididoPor && (
+            <span className="painel-card__decisao">
+              {voluntaria.statusAprovacao === 'APROVADO' ? 'Aprovada' : 'Reprovada'} por{' '}
+              {voluntaria.decididoPor}
+            </span>
           )}
         </div>
       </header>
@@ -182,13 +216,30 @@ function CartaoVoluntaria({ voluntaria, onAcao, ocupado }) {
           Reprovar
         </button>
       </div>
+
+      {voluntaria.historico?.length > 0 && (
+        <details className="painel-historico">
+          <summary>Histórico da equipe ({voluntaria.historico.length})</summary>
+          <ul>
+            {voluntaria.historico.map((item, indice) => (
+              <li key={`${item.data}-${indice}`}>
+                <span className="painel-historico__data">{formatarData(item.data)}</span>{' '}
+                <strong>{item.administrador}</strong> {ROTULO_ACAO[item.acao] ?? item.acao}
+                {item.observacao ? ` — "${item.observacao}"` : ''}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </article>
   )
 }
 
 export default function PainelEquipe() {
-  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) ?? '')
+  const [sessao, setSessao] = useState(sessaoSalva)
+  const token = sessao.token
   const [tokenDigitado, setTokenDigitado] = useState('')
+  const [entrando, setEntrando] = useState(false)
   const [filtro, setFiltro] = useState('AGUARDANDO')
   const [lista, setLista] = useState([])
   const [erro, setErro] = useState(null)
@@ -198,9 +249,31 @@ export default function PainelEquipe() {
 
   const sair = useCallback(() => {
     sessionStorage.removeItem(TOKEN_KEY)
-    setToken('')
+    sessionStorage.removeItem(NOME_KEY)
+    sessionStorage.removeItem(ATIVIDADE_KEY)
+    setSessao({ token: '', nome: '' })
     setLista([])
   }, [])
+
+  // Sai sozinho depois de 30 minutos sem uso (e ao fechar a aba, pelo sessionStorage).
+  useEffect(() => {
+    if (!token) return undefined
+    const marcar = () => sessionStorage.setItem(ATIVIDADE_KEY, String(Date.now()))
+    marcar()
+    const eventos = ['click', 'keydown', 'scroll', 'mousemove', 'touchstart']
+    eventos.forEach((nome) => window.addEventListener(nome, marcar, { passive: true }))
+    const timer = window.setInterval(() => {
+      const ultima = Number(sessionStorage.getItem(ATIVIDADE_KEY) ?? 0)
+      if (Date.now() - ultima > INATIVIDADE_MS) {
+        sair()
+        setErro('Você saiu do painel por inatividade. Entre de novo com a sua chave.')
+      }
+    }, 30 * 1000)
+    return () => {
+      eventos.forEach((nome) => window.removeEventListener(nome, marcar))
+      window.clearInterval(timer)
+    }
+  }, [token, sair])
 
   const carregar = useCallback(async () => {
     if (!token) return
@@ -210,7 +283,7 @@ export default function PainelEquipe() {
       setLista(await listarCadastros(token, filtro))
     } catch (error) {
       setErro(mensagemDeErro(error))
-      if (error instanceof ApiError && error.status === 403) sair()
+      if (deveSair(error)) sair()
     } finally {
       setCarregando(false)
     }
@@ -227,14 +300,25 @@ export default function PainelEquipe() {
     return () => window.clearTimeout(timer)
   }, [aviso])
 
-  const entrar = (event) => {
+  const entrar = async (event) => {
     event.preventDefault()
     const valor = tokenDigitado.trim()
     if (!valor) return
-    sessionStorage.setItem(TOKEN_KEY, valor)
-    setToken(valor)
-    setTokenDigitado('')
-    setAviso(null)
+    setEntrando(true)
+    setErro(null)
+    try {
+      const { nome } = await sessaoEquipe(valor)
+      sessionStorage.setItem(TOKEN_KEY, valor)
+      sessionStorage.setItem(NOME_KEY, nome)
+      sessionStorage.setItem(ATIVIDADE_KEY, String(Date.now()))
+      setSessao({ token: valor, nome })
+      setTokenDigitado('')
+      setAviso(null)
+    } catch (error) {
+      setErro(mensagemDeErro(error))
+    } finally {
+      setEntrando(false)
+    }
   }
 
   /** Executa uma ação do cartão (com o token da sessão) e recarrega a lista. */
@@ -248,7 +332,7 @@ export default function PainelEquipe() {
       await carregar()
     } catch (error) {
       setErro(mensagemDeErro(error))
-      if (error instanceof ApiError && error.status === 403) sair()
+      if (deveSair(error)) sair()
     } finally {
       setOcupadoId(null)
     }
@@ -261,12 +345,12 @@ export default function PainelEquipe() {
           <h1 className="painel__titulo">Painel da equipe</h1>
           <p className="painel__lead">
             Área da equipe Mulher+ para conferir o registro profissional e aprovar o cadastro das
-            voluntárias. Informe o token de administração para continuar.
+            voluntárias. Cada pessoa da equipe entra com a própria chave de acesso.
           </p>
           <form className="form painel__login" onSubmit={entrar}>
             <div className="form-field">
               <label className="form-label" htmlFor="painel-token">
-                Token de administração
+                Sua chave de acesso
               </label>
               <input
                 id="painel-token"
@@ -283,8 +367,8 @@ export default function PainelEquipe() {
               </p>
             )}
             <div className="form-actions">
-              <button type="submit" className="form-button" disabled={!tokenDigitado.trim()}>
-                Entrar
+              <button type="submit" className="form-button" disabled={!tokenDigitado.trim() || entrando}>
+                {entrando ? 'Conferindo…' : 'Entrar'}
               </button>
             </div>
           </form>
@@ -298,14 +382,22 @@ export default function PainelEquipe() {
       <div className="container painel__inner">
         <div className="painel__topo">
           <h1 className="painel__titulo">Painel da equipe</h1>
-          <button type="button" className="form-link-button" onClick={sair}>
-            Sair
-          </button>
+          <div className="painel__usuario">
+            {sessao.nome && (
+              <span>
+                Entrou como <strong>{sessao.nome}</strong>
+              </span>
+            )}
+            <button type="button" className="form-link-button" onClick={sair}>
+              Sair
+            </button>
+          </div>
         </div>
         <p className="painel__lead">
           Só aparecem no chatbot as voluntárias com registro <strong>validado</strong> e cadastro{' '}
           <strong>aprovado</strong>. Quando a consulta automática não estiver configurada, confira o
-          registro no link da consulta oficial e marque o resultado aqui.
+          registro no link da consulta oficial e marque o resultado aqui. Cada ação fica registrada
+          com o nome de quem fez. Sem uso por 30 minutos, o painel sai sozinho.
         </p>
 
         <div className="form-choices" role="radiogroup" aria-label="Filtrar cadastros">
